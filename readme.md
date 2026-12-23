@@ -1,0 +1,108 @@
+# RentgenCV (`rentgencv.pl`)
+
+**Prześwietl swoje CV, zanim odrzuci je automat ATS. Bez rejestracji, bez zapisywania danych na serwerze, bez lania wody.**
+
+RentgenCV to bezstanowa (Zero-Storage) aplikacja webowa do technicznego i merytorycznego audytu CV pod kątem systemów ATS (*Applicant Tracking Systems*) oraz standardów rekrutacji korporacyjnych (Polska/UE vs. USA/UK/Global).
+
+---
+
+## Kluczowe funkcje (MVP v1.0)
+
+* **Twardy test warstwy tekstowej PDF (Pułapka Canvy):** Zanim tekst trafi do AI, backend parsuje plik PDF dokładnie tak, jak robią to systemy ATS. Pliki wyeksportowane jako grafika lub z uszkodzonym kodowaniem znaków są natychmiast wyłapywane bez zużywania tokenów AI.
+* **Świadomość rynku aplikacji:** Wybór rynku docelowego (`Polska / UE` lub `USA / UK / Global Remote`) dostosowuje reguły oceny (np. zdjęcie i klauzula RODO w Polsce vs. zakaz zdjęcia na rynkach anglosaskich).
+* **Analiza dopasowania do ogłoszenia (Job Match):** Opcjonalne wklejenie treści oferty pracy odblokowuje weryfikację brakujących słów kluczowych (*hard skills*).
+* **Procesowanie na żywo (Socket.io):** Transparentny podgląd etapów analizy w czasie rzeczywistym (fundament pod przyszły interaktywny kreator CV).
+* **Model Freemium (Pay-per-report — 12 PLN):** Darmowy podgląd (wynik ATS 0–100, status czytelności PDF, 2 krytyczne błędy) oraz jednorazowe odblokowanie pełnego raportu przez Stripe Checkout (BLIK / Karta) z eksportem do pliku **PDF** i jednorazową wysyłką na **e-mail**.
+
+---
+
+## Architektura Zero-Storage (Prywatność i Bezpieczeństwo)
+
+Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treść CV nigdy nie były zapisywane po stronie serwera**:
+
+1. **Przetwarzanie wyłącznie w RAM:** Multer działa w trybie `memoryStorage()` (limit 5 MB + weryfikacja magic bytes `%PDF-`).
+2. **Szyfrowany Paywall bez bazy danych:** Po analizie pełny raport jest szyfrowany w pamięci RAM algorytmem **AES-256-GCM** (losowy 12B IV + `reportId` jako AAD) i odsyłany do `localStorage` w przeglądarce użytkownika.
+3. **Minimalna baza PostgreSQL:** Tabela `payment_sessions` przechowuje wyłącznie zanonimizowane metadane transakcji (`report_id`, status płatności, `stripe_session_id`, licznik pobrań PDF, flagę wysyłki e-mail).
+4. **Bezstanowy eksport PDF i e-mail:** Endpointy eksportu przyjmują zaszyfrowany token z przeglądarki, weryfikują status `PAID` w PostgreSQL, odszyfrowują raport w RAM i generują lekki PDF przez `pdfmake` (bez Puppeteera). Adres e-mail nie jest zapisywany ani logowany.
+
+---
+
+## Stack Technologiczny
+
+* **Backend:** Node.js (v20+), TypeScript (`strict`), Express.js, Socket.io, Multer, Joi, `pdf-parse`, `pdfmake` (czcionka Roboto Latin-Ext), Nodemailer, `@google/genai` (`gemini-2.5-flash`), Stripe SDK.
+* **Bazy danych i Cache:** PostgreSQL 16 (księgowość sesji płatności), Redis 7 (wyłącznie Rate Limiting per IP).
+* **Frontend:** React (Vite + TypeScript), Tailwind CSS, TanStack Query, Axios, `socket.io-client`, Cloudflare Turnstile, i18n (`PL` / `EN`), `localStorage`.
+* **Infrastruktura:** Docker Compose + Nginx (zoptymalizowane pod VPS **Mikrus** 1–2 GB RAM).
+* **Testy i Metodologia:** Spec-Driven Development (SDD) + Test-Driven Development (TDD: **Vitest** + **Supertest**).
+
+---
+
+## Struktura Repozytorium
+
+```text
+.
+├── .ai/                        # Konfiguracja środowiska agentów AI
+│   ├── rules/                  # Twarde zasady (Zero-Storage, TDD/SDD, limity Mikrusa)
+│   ├── agents/                 # Definicje ról (Architect, Backend TDD, Frontend UI, QA)
+│   └── skills/                 # Instrukcje domenowe (PDF, AES-256-GCM, Gemini, Stripe)
+├── docs/
+│   ├── BUSINESS_CONCEPT.md     # Koncepcja biznesowa, KPI, ekonomia jednostkowa
+│   ├── SPEC.md                 # Specyfikacja techniczna, kontrakty API i baza danych
+│   └── UI_WIREFRAMES.md        # Design System (tokeny Penpot/Tailwind) i makiety ekranów
+├── shared/                     # Współdzielone typy TypeScript (DTO, zdarzenia Socket.io)
+├── backend/                    # API Node.js/Express + testy Vitest/Supertest
+├── frontend/                   # Aplikacja React (Vite + Tailwind)
+├── docker-compose.yml          # Kontenery z limitami RAM pod Mikrusa
+└── .env.example                # Szablon zmiennych środowiskowych
+```
+
+---
+
+## Uruchomienie lokalne (Development)
+
+### 1. Wymagania wstępne
+* Node.js v20+
+* Docker & Docker Compose
+* Klucze API: Google AI Studio (Gemini), Stripe (Tryb testowy + Stripe CLI do webhooków), Cloudflare Turnstile (klucze testowe)
+
+### 2. Konfiguracja zmiennych środowiskowych
+Skopiuj szablon i uzupełnij wartości:
+```bash
+cp .env.example .env
+```
+*Wskazówka:* Klucz `REPORT_ENCRYPTION_KEY` (dokładnie 32 bajty w formacie hex) wygenerujesz poleceniem:
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+### 3. Start infrastruktury i aplikacji
+```bash
+# Uruchomienie PostgreSQL i Redisa w Dockerze
+docker compose up -d postgres redis
+
+# Instalacja zależności i start w trybie dev
+npm install
+npm run dev
+```
+
+### 4. Uruchomienie testów (TDD — Vitest)
+Wszystkie testy działają bez wywoływania prawdziwych zewnętrznych API (pełne mockowanie Gemini, Stripe, Turnstile i SMTP):
+```bash
+# Testy backendu (unit + Supertest integration)
+npm run test --workspace=backend
+
+# Testy frontendu (Vitest + Testing Library)
+npm run test --workspace=frontend
+
+# Sprawdzenie typów TypeScript
+npm run typecheck
+```
+
+---
+
+## Workflow pracy z Agentami AI (SDD + TDD)
+
+Projekt rozwijany jest w oparciu o dokumentację w `docs/` oraz reguły w `.ai/`:
+1. **Źródłem prawdy** są pliki `docs/SPEC.md` oraz `docs/UI_WIREFRAMES.md`.
+2. Każdy nowy moduł backendowy powstaje w ścisłym cyklu **Red → Green → Refactor** (Vitest).
+3. Przed scaleniem zmian kod przechodzi weryfikację checklisty bezpieczeństwa przez agenta `.ai/agents/qa-security.md` (weryfikacja Zero-Storage, AAD w AES-256-GCM oraz limitów RAM).
