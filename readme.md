@@ -31,9 +31,9 @@ Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treś
 
 * **Backend:** Node.js (v20+), TypeScript (`strict`), Express.js, Socket.io, Multer, Joi, `pdf-parse`, `pdfmake` (czcionka Roboto Latin-Ext), Nodemailer, `@google/genai` (`gemini-2.5-flash`), Stripe SDK.
 * **Bazy danych i Cache:** PostgreSQL 16 (księgowość sesji płatności), Redis 7 (wyłącznie Rate Limiting per IP).
-* **Frontend:** React (Vite + TypeScript), Tailwind CSS, TanStack Query, Axios, `socket.io-client`, Cloudflare Turnstile, i18n (`PL` / `EN`), `localStorage`.
-* **Infrastruktura:** Docker Compose + Nginx (zoptymalizowane pod VPS **Mikrus** 1–2 GB RAM).
-* **Testy i Metodologia:** Spec-Driven Development (SDD) + Test-Driven Development (TDD: **Vitest** + **Supertest**).
+* **Frontend:** React (Vite + TypeScript), Tailwind CSS, TanStack Query, Axios, `socket.io-client`, Cloudflare Turnstile, **Tolgee (`@tolgee/react` + serwer Tolgee, `PL` / `EN`)**, `localStorage`.
+* **Infrastruktura:** Docker Compose (`postgres`, `redis`, `backend`) + Nginx na hoście serwujący statyczny build `frontend/dist/` (zoptymalizowane pod VPS **Mikrus** 1–2 GB RAM).
+* **Testy i Metodologia:** Spec-Driven Development (SDD) + Test-Driven Development (TDD: **Vitest** + **Supertest** + **Testing Library**).
 
 ---
 
@@ -45,14 +45,15 @@ Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treś
 │   ├── rules/                  # Twarde zasady (Zero-Storage, TDD/SDD, limity Mikrusa)
 │   ├── agents/                 # Definicje ról (Architect, Backend TDD, Frontend UI, QA)
 │   └── skills/                 # Instrukcje domenowe (PDF, AES-256-GCM, Gemini, Stripe)
+├── deploy/nginx/               # Szablon konfiguracji vhosta dla Nginxa na hoście
 ├── docs/
 │   ├── BUSINESS_CONCEPT.md     # Koncepcja biznesowa, KPI, ekonomia jednostkowa
 │   ├── SPEC.md                 # Specyfikacja techniczna, kontrakty API i baza danych
 │   └── UI_WIREFRAMES.md        # Design System (tokeny Penpot/Tailwind) i makiety ekranów
-├── shared/                     # Współdzielone typy TypeScript (DTO, zdarzenia Socket.io)
-├── backend/                    # API Node.js/Express + testy Vitest/Supertest
-├── frontend/                   # Aplikacja React (Vite + Tailwind)
-├── docker-compose.yml          # Kontenery z limitami RAM pod Mikrusa
+├── shared/                     # Współdzielone typy TypeScript (czyste typy, alias @shared/*)
+├── backend/                    # Niezależny projekt Node.js/Express (własny package.json) + Vitest/Supertest
+├── frontend/                   # Niezależny projekt React + Vite (własny package.json) + Tailwind + Vitest
+├── docker-compose.yml          # Kontenery: postgres, redis, backend z limitami RAM pod Mikrusa
 └── .env.example                # Szablon zmiennych środowiskowych
 ```
 
@@ -63,7 +64,7 @@ Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treś
 ### 1. Wymagania wstępne
 * Node.js v20+
 * Docker & Docker Compose
-* Klucze API: Google AI Studio (Gemini), Stripe (Tryb testowy + Stripe CLI do webhooków), Cloudflare Turnstile (klucze testowe)
+* Klucze API: Google AI Studio (Gemini), Stripe (Tryb testowy + Stripe CLI do webhooków), Cloudflare Turnstile (klucze testowe), serwer **Tolgee** (`VITE_TOLGEE_API_URL` + `VITE_TOLGEE_API_KEY` do trybu dev i `tolgee pull`)
 
 ### 2. Konfiguracja zmiennych środowiskowych
 Skopiuj szablon i uzupełnij wartości:
@@ -80,22 +81,21 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 # Uruchomienie PostgreSQL i Redisa w Dockerze
 docker compose up -d postgres redis
 
-# Instalacja zależności i start w trybie dev
-npm install
-npm run dev
+# Instalacja zależności i start backendu (terminal 1)
+cd backend && npm install && npm run dev
+
+# Instalacja zależności i start frontendu Vite (terminal 2)
+cd frontend && npm install && npm run dev
 ```
 
 ### 4. Uruchomienie testów (TDD — Vitest)
-Wszystkie testy działają bez wywoływania prawdziwych zewnętrznych API (pełne mockowanie Gemini, Stripe, Turnstile i SMTP):
+Wszystkie testy działają bez wywoływania prawdziwych zewnętrznych API (pełne mockowanie Gemini, Stripe, Turnstile, SMTP oraz lokalne `staticData` dla Tolgee):
 ```bash
-# Testy backendu (unit + Supertest integration)
-npm run test --workspace=backend
+# Testy i typecheck backendu (unit + Supertest integration)
+cd backend && npm test && npm run typecheck
 
-# Testy frontendu (Vitest + Testing Library)
-npm run test --workspace=frontend
-
-# Sprawdzenie typów TypeScript
-npm run typecheck
+# Testy i typecheck frontendu (Vitest + Testing Library)
+cd frontend && npm test && npm run typecheck
 ```
 
 ---

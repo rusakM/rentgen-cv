@@ -7,8 +7,9 @@
 - **Bazy danych i Cache:**
   - **PostgreSQL 16:** Przechowuje wyłącznie zanonimizowane rekordy sesji płatności (`payment_sessions` — zero danych osobowych PII).
   - **Redis 7:** Wyłącznie Rate Limiting per IP (brak cache'owania raportów).
-- **Frontend:** React (Vite + TypeScript), Tailwind CSS, TanStack Query (React Query), Axios, `socket.io-client`, Cloudflare Turnstile, i18n (`PL` domyślny + `EN`; aktywny język interfejsu jest jednocześnie językiem wygenerowanego raportu), `localStorage` (persystencja raportów po stronie przeglądarki).
-- **Infrastruktura:** Docker Compose (`nginx-frontend`, `node-backend`, `postgres`, `redis`) wdrożony na VPS **Mikrus** z twardymi limitami pamięci (Redis `--maxmemory 64mb --maxmemory-policy allkeys-lru`, Postgres `shared_buffers=128MB`, brak Puppeteera/Chromium). Dozwolone originy CORS dla Express i Socket.io konfigurowane przez `CORS_ORIGIN`.
+- **Frontend:** React (Vite + TypeScript), Tailwind CSS (**RWD w podejściu Mobile-First** — bazowe style projektowane pod `360–390px`, progresywne rozszerzanie przez `sm:`/`md:`/`lg:`, strefy dotyku min. `44px`, zero poziomego przepełnienia), TanStack Query (React Query), Axios, `socket.io-client`, Cloudflare Turnstile, **Tolgee (`@tolgee/react`, serwer Tolgee, `PL` domyślny + `EN`; aktywny język Tolgee jest jednocześnie parametrem `language` wygenerowanego raportu)**, `localStorage` (persystencja raportów po stronie przeglądarki).
+- **Struktura projektów:** Dwa niezależne projekty npm — `backend/` (`backend/package.json`) oraz `frontend/` (`frontend/package.json` z **Vite**), bez głównego `package.json` z workspaces. Współdzielone czyste typy z `shared/types/index.ts` są importowane przez alias TypeScript/Vite `@shared/*` (`../shared/*`).
+- **Infrastruktura:** Docker Compose z 3 kontenerami (`postgres`, `redis`, `backend` zbindowany na `127.0.0.1:3000`, bez kontenera Nginx w Compose) wdrożony na VPS **Mikrus** z twardymi limitami pamięci (Redis `--maxmemory 64mb --maxmemory-policy allkeys-lru`, Postgres `shared_buffers=128MB`, brak Puppeteera/Chromium). Statyczny build `frontend/dist/` oraz reverse proxy dla `/api/` i `/socket.io/` obsługuje istniejący **Nginx na hoście** (szablon `deploy/nginx/rentgencv.conf`). Dozwolone originy CORS dla Express i Socket.io konfigurowane przez `CORS_ORIGIN`.
 - **Metodologia:** Spec-Driven Development (SDD) + Test-Driven Development (TDD z **Vitest**, **Supertest** i **Testing Library**).
 
 ---
@@ -301,6 +302,11 @@ export interface HealthResponse {
   - Wyświetla subtelny banner informujący o anulowanej płatności i pozostawia darmowy podgląd z możliwością ponownego przejścia do płatności.
 - **Prywatność:** Przycisk „Usuń całą historię z przeglądarki” czyści `localStorage` natychmiastowo.
 
+- **Tłumaczenia i Tolgee (`@tolgee/react`):**
+  - **Tryb deweloperski (`import.meta.env.DEV`):** `Tolgee().use(DevTools())` łączy się z serwerem Tolgee (`VITE_TOLGEE_API_URL` + `VITE_TOLGEE_API_KEY`) do edycji in-context i synchronizacji kluczy.
+  - **Tryb produkcyjny (`frontend/dist/`):** `VITE_TOLGEE_API_KEY` **nie trafia** do publicznego bundle'a JS. Tłumaczenia są pobierane przed buildem przez `@tolgee/cli` (`tolgee pull`) do `frontend/src/i18n/{pl,en}.json` jako `staticData` (opcjonalnie z publicznym Tolgee Content Delivery `VITE_TOLGEE_CONTENT_DELIVERY_URL` i fallbackiem na `staticData`).
+  - **Prywatność i testy:** Na serwer Tolgee trafiają wyłącznie statyczne klucze UI (w tym mapowanie `ErrorCode` i `AnalysisStep` z parametrami np. `{ extractedChars }`), nigdy dane CV. W testach Vitest `<TolgeeProvider>` używa wyłącznie lokalnych `staticData` bez zapytań sieciowych.
+
 ---
 
 ## 7. Zmienne Środowiskowe (`.env.example`)
@@ -308,15 +314,15 @@ export interface HealthResponse {
 - **Bazy danych:** `DATABASE_URL`, `REDIS_URL`
 - **Kryptografia i API zewnętrzne:** `REPORT_ENCRYPTION_KEY` (64 znaki hex = 32B), `GEMINI_API_KEY`, `TURNSTILE_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
 - **E-mail (Nodemailer + Brevo SMTP):** `SMTP_HOST` (np. `smtp-relay.brevo.com`), `SMTP_PORT` (np. `587`), `SMTP_SECURE` (`false` dla 587 STARTTLS), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
-- **Frontend (Vite):** `VITE_API_URL`, `VITE_SOCKET_URL`, `VITE_TURNSTILE_SITE_KEY`
+- **Frontend (Vite) i Tolgee:** `VITE_API_URL`, `VITE_SOCKET_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_TOLGEE_API_URL` (dev/CLI), `VITE_TOLGEE_API_KEY` (wyłącznie dev i `tolgee pull` — nigdy w prod bundle), `VITE_TOLGEE_CONTENT_DELIVERY_URL` (opcjonalnie prod)
 
 ---
 
 ## 8. Plan Wdrożenia TDD (Kolejność dla Agentów AI)
-1. **Etap 1 (Architect):** Inicjalizacja monorepo (`package.json` workspaces, `tsconfig.base.json`, `shared/types/`), migracja SQL `payment_sessions`, `docker-compose.yml` z limitami RAM pod Mikrusa, `nginx.conf` (WebSockets + limit `6M` + proxy headers dla `req.ip`), `.env.example`.
+1. **Etap 1 (Architect):** Inicjalizacja dwóch niezależnych projektów (`backend/package.json` + `backend/tsconfig.json` oraz `frontend/package.json` Vite + `frontend/tsconfig.json` + `frontend/vite.config.ts`) z aliasem `@shared/*` wskazującym na `shared/types/` (bez root `package.json` i workspaces), migracja SQL `payment_sessions`, `docker-compose.yml` (`postgres`, `redis`, `backend` z limitami RAM pod Mikrusa), `backend/Dockerfile`, szablon `deploy/nginx/rentgencv.conf` dla Nginxa na hoście (statyczny `frontend/dist/`, WebSockets `/socket.io/`, limit `6M`, proxy headers dla `req.ip`), `.env.example` (ze zmiennymi Tolgee).
 2. **Etap 2 (Backend TDD):** Moduł `pdf-ats-parsing` (magic bytes, `pdf-parse`, próg 100 znaków / 15 słów, limit 25 000 znaków `CV_TOO_LONG`) + moduł `stateless-crypto-paywall` (AES-256-GCM + AAD, `createPreview` z `hasJobDescription`).
 3. **Etap 3 (Backend TDD):** Serwis `gemini-ats-analyzer` (prompt systemowy PL_EU/US_UK_GLOBAL, `GeminiAnalysisOutput` Structured Output, timeout 25 s `AI_PROVIDER_TIMEOUT`, mocki Vitest).
 4. **Etap 4 (Backend TDD):** Express `GET /api/v1/health`, `POST /api/v1/analyze` (`trust proxy`, Redis Rate Limiter przed Multerem i naliczanie po odczycie PDF, weryfikacja `X-Turnstile-Token` przed Multerem, Socket.io pokój `report:${reportId}` + `setImmediate`).
 5. **Etap 5 (Backend TDD):** Integracja Stripe (`checkout` dla `UNPAID`/`PENDING` + `webhook` z `express.raw`), endpoint `/unlock` (z fallbackiem Stripe dla `PENDING`), generator `pdfmake` PL/EN (`/export-pdf`) oraz wysyłka e-mail przez `nodemailer` + Brevo SMTP (`/send-email`).
-6. **Etap 6 (Frontend UI + TDD):** Makiety, sekcje kotwicowe i podstrony `/terms`, `/privacy` w React + Tailwind + TanStack Query + Socket.io (`analysis:join`, `X-Turnstile-Token`) + `localStorage` + i18n (PL/EN zsynchronizowane z `language` raportu) + testy Vitest/Testing Library (walidacja formularza, obsługa błędów Socket.io, retry przy `/unlock`, paywall vs odblokowany raport).
+6. **Etap 6 (Frontend UI + TDD):** Makiety, komponenty **Mobile-First RWD** (menu mobilne, stosy kolumn na `<768px`, dolna/pełnoekranowa szuflada historii), sekcje kotwicowe i podstrony `/terms`, `/privacy` w React + Tailwind + TanStack Query + Socket.io (`analysis:join`, `X-Turnstile-Token`) + `localStorage` + **Tolgee (`@tolgee/react`: `DevTools` w dev, `staticData` z `tolgee pull`/Content Delivery w prod, `PL`/`EN` zsynchronizowane z `language` raportu)** + testy Vitest/Testing Library (walidacja formularza, obsługa błędów Socket.io przez klucze Tolgee, retry przy `/unlock`, paywall vs odblokowany raport, responsywne zachowanie nawigacji/szuflady).
 7. **Etap 7 (QA & Security):** Pełny audyt bezpieczeństwa według checklisty `.ai/agents/qa-security.md` oraz uruchomienie pełnych testów i `tsc --noEmit`.

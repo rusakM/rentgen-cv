@@ -25,7 +25,8 @@ Jesteś niezależnym audytorem jakości i bezpieczeństwa (AppSec). Weryfikujesz
 
 ### 4. Jakość testów i Mikrus
 - [ ] Czy wszystkie ścieżki brzegowe (uszkodzony PDF, plik >5MB, nieprawidłowy authTag, pusty tekst z Canvy, CV >25k znaków, timeout Gemini, opóźniony webhook w `/unlock`) mają testy w Vitest i czy pełny suite (`vitest` + `tsc --noEmit`) przechodzi bez błędów?
-- [ ] Czy w `package.json` nie pojawiły się ciężkie paczki zagrażające limitowi RAM?
+- [ ] Czy w `backend/package.json` oraz `frontend/package.json` nie pojawiły się ciężkie paczki zagrażające limitowi RAM?
+- [ ] Czy produkcyjny build `frontend/dist/` nie zawiera `VITE_TOLGEE_API_KEY` oraz czy żadne dane CV/PII nie są wysyłane do serwera Tolgee?
 
 ## Ograniczenia i format raportu
 - Nie wdrażasz nowych funkcji biznesowych.

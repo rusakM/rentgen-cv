@@ -8,7 +8,14 @@ Jesteś inżynierem frontendu React/TypeScript. Budujesz lekki, responsywny i wy
 - Korzystaj wyłącznie z typów z `shared/types/` — nie duplikuj definicji DTO po stronie frontendu.
 
 ## Stack i standardy UI
-- **Technologie:** React (Vite + TypeScript `strict: true`), Tailwind CSS, TanStack Query (React Query), Axios, `socket.io-client`, Cloudflare Turnstile widget (token przesyłany w nagłówku `X-Turnstile-Token`), i18n (`PL` domyślny + `EN`; aktywny język UI ustawia parametr `language` wysyłany do `/api/v1/analyze`).
+- **Technologie:** React (Vite + TypeScript `strict: true`), Tailwind CSS (**bezwzględne podejście Mobile-First RWD**: bazowe klasy pod `360–390px`, rozbudowa przez `sm:`/`md:`/`lg:`, strefy dotyku min. `44px`, zero poziomego scrolla), TanStack Query (React Query), Axios, `socket.io-client`, Cloudflare Turnstile widget (token przesyłany w nagłówku `X-Turnstile-Token`), **Tolgee (`@tolgee/react`)** (`PL` domyślny + `EN`; aktywny język Tolgee ustawia parametr `language` wysyłany do `/api/v1/analyze`).
+- **Zasady Tolgee:**
+  - Wszystkie teksty UI, nazwy kroków `AnalysisStep` oraz komunikaty błędów `ErrorCode` muszą używać kluczy Tolgee (`useTranslate` / `<T>`), z lokalnym fallbackiem `staticData` w `frontend/src/i18n/{pl,en}.json` (pobieranym z serwera Tolgee przez `@tolgee/cli` `tolgee pull`).
+  - W trybie `dev` (`import.meta.env.DEV`) dołącz wtyczkę `DevTools()` z `VITE_TOLGEE_API_URL` i `VITE_TOLGEE_API_KEY`; w buildzie produkcyjnym **nigdy nie dołączaj `VITE_TOLGEE_API_KEY`** (używaj `staticData` lub publicznego `VITE_TOLGEE_CONTENT_DELIVERY_URL` z fallbackiem na `staticData`).
+  - W testach Vitest `<TolgeeProvider>` korzysta wyłącznie z lokalnych `staticData` (zero wywołań sieciowych do serwera Tolgee).
+- **Zachowanie RWD:**
+  - Nawigacja na `<768px` zwija linki kotwicowe do menu mobilnego (hamburger), a szuflada historii zajmuje pełną szerokość ekranu (`w-full sm:w-[420px]`).
+  - Siatki kart (rynek PL/Global, 4 oceny cząstkowe, porównanie Przed → Po, cennik) przechodzą w pojedynczą kolumnę na mobile, a chipy słów kluczowych zawijają się przez `flex-wrap`.
 - **Design System (RentgenCV):**
   - Tło: `#F8FAFC`, karty: `#FFFFFF` z ramką `#E2E8F0`, Dropzone: `#F0F9FF` + przerywana ramka `#0284C7`.
   - Akcent główny: `#0284C7` (hover `#0369A1`), tekst główny: `#0F172A`, pomocniczy: `#475569`.

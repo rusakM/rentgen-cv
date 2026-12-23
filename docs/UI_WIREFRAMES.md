@@ -17,22 +17,26 @@
     - Wymaga poprawek (50–74): `#D97706` (`amber-600`)
     - Gotowe do wysyłki (75–100): `#059669` (`emerald-600`)
 - **Typografia:**
-  - UI / Tekst: `Inter` (H1: `36px / Bold`, H2: `20px / SemiBold`, body: `14px–15px / Regular`)
+  - UI / Tekst: `Inter` (H1: `26px` mobile -> `36px` desktop / Bold, H2: `18px` mobile -> `20px` desktop / SemiBold, body: `14px–15px / Regular`)
   - Dane diagnostyczne: `JetBrains Mono` (wyniki `62/100`, tagi słów kluczowych, etykiety kroków)
 - **Siatka i zaokrąglenia:**
   - Kontener nawigacji: max `1140px`; główna karta formularza: max `760px`; widok raportu: max `1040px`.
   - Zaokrąglenia kart: `12px–16px`; przyciski i pola formularza: `8px`.
+- **Strategia RWD (Mobile-First):**
+  - **Bazowy viewport projektowy:** `360px–390px` (1 kolumna, padding boczny `16px` / `px-4`, zero poziomego scrolla).
+  - **Breakpointy Tailwind:** bazowe style bez prefiksu -> `sm:` (`640px`, np. przejście przycisków/siatek w 2 kolumny) -> `md:` (`768px`, nawigacja desktop, 2-kolumnowe porównania Przed/Po, radio rynku obok siebie) -> `lg:` (`1024px`, 3 kolumny kart pod formularzem).
+  - **Strefy dotyku (Touch Targets):** Wszystkie przyciski, kafelki wyboru rynku, przełącznik `PL | EN` oraz przyciski w szufladzie mają wysokość min. `44px`.
+  - **Zawijanie treści:** Tagi słów kluczowych używają `flex-wrap`, długie nazwy plików i tokeny `truncate` / `break-words`.
 
 ---
 
 ## 2. Wspólna Nawigacja (Header & Footer)
 - **Header (wysokość `64px`, sticky, tło `#FFFFFF/90` z `backdrop-blur`):**
-  - Lewa strona: Logo **RentgenCV** (ikona dokumentu z niebieską linią skanującą + pogrubiona nazwa, link do `/`).
-  - Środek: Linki kotwicowe na stronie głównej (`/#jak-to-dziala`, `/#cennik`, `/#bezpieczenstwo`).
-  - Prawa strona:
-    - Przycisk **„Moje raporty (X)”** (otwiera szufladę historii z `localStorage`).
-    - Przełącznik języka: `PL | EN` — **zmienia zarówno język UI (i18n), jak i parametr `language` wysyłany do `/api/v1/analyze`**.
+  - **Mobile (`< 768px`):** Lewa strona: Logo **RentgenCV**; Prawa strona: kompaktowy przycisk **„Raporty (X)”** (ikona + licznik), przełącznik `PL | EN` oraz przycisk menu hamburger (`☰`), który otwiera rozwijany panel z linkami kotwicowymi (`Jak to działa`, `Cennik`, `Bezpieczeństwo (Zero-Storage)`).
+  - **Desktop (`>= 768px`):** Logo po lewej, linki kotwicowe na środku (`/#jak-to-dziala`, `/#cennik`, `/#bezpieczenstwo`), po prawej przycisk **„Moje raporty (X)”** i przełącznik `PL | EN`.
+  - **Przełącznik języka (`PL | EN`):** Zarządzany przez **Tolgee (`@tolgee/react`)** — wywołuje `tolgee.changeLanguage('pl' | 'en')` oraz ustawia parametr `language: 'PL' | 'EN'` wysyłany do `/api/v1/analyze`. Wszystkie etykiety UI, etapy Socket.io i komunikaty błędów (`ErrorCode`) korzystają z kluczy Tolgee.
 - **Footer (minimalistyczny):**
+  - Mobile: układ pionowy wyśrodkowany (komunikat Zero-Storage nad rzędem linków); Desktop: układ poziomy (`justify-between`).
   - Komunikat: *„Zero-Storage: Pliki CV są przetwarzane wyłącznie w pamięci RAM i nigdy nie są zapisywane na serwerze.”*
   - Linki:
     - `Regulamin` -> trasa `/terms` (lekka podstrona z szablonem regulaminu do uzupełnienia danymi właściciela).
@@ -52,7 +56,8 @@ Układ jednokolumnowy, wyśrodkowany (max `760px`), kluczowa akcja widoczna od r
    - **Krok 1 — Prześwietlenie pliku (Dropzone):**
      - Duże pole Drag & Drop z ikoną skanera PDF: *„Przeciągnij plik PDF lub kliknij, aby wybrać (maks. 5 MB)”*.
      - Po wybraniu pliku: nazwa pliku, rozmiar w KB/MB, przycisk `Usuń`. Walidacja po stronie klienta (rozszerzenie `.pdf`, rozmiar `<= 5 MB`).
-   - **Krok 2 — Wybór rynku docelowego (2 duże kafelki radio):**
+   - **Krok 2 — Wybór rynku docelowego (2 kafelki radio):**
+     - Na mobile (`< 640px`): układ 1-kolumnowy (kafelki jeden pod drugim); na `sm:`/`md:` 2 kolumny obok siebie.
      - Opcja A (domyślna): **Polska / UE** *(standardy europejskie, klauzula RODO, zdjęcie akceptowane)*.
      - Opcja B: **USA / UK / Global Remote** *(rygorystyczne normy anglosaskie, zakaz zdjęcia, filtry ATS)*.
    - **Krok 3 — Treść ogłoszenia (Opcjonalna):**
@@ -63,14 +68,14 @@ Układ jednokolumnowy, wyśrodkowany (max `760px`), kluczowa akcja widoczna od r
      - Przycisk pełnej szerokości (`#0284C7`): **Prześwietl moje CV za darmo →** (aktywny przy poprawnym pliku PDF, ważnym tokenie Turnstile i aktywnym połączeniu Socket.io).
      - Obsługa błędów synchronicznych HTTP w alercie pod przyciskiem: `RATE_LIMIT_EXCEEDED` (429 — wykorzystano 3 darmowe skany w ciągu 24h), `TURNSTILE_FAILED` (403 — odświeżenie widgetu), `INVALID_FILE_FORMAT` / `FILE_TOO_LARGE` (400).
      - Mikro-tekst: *Darmowy podgląd zawiera wynik ATS, test czytelności PDF i 2 kluczowe błędy.*
-3. **Sekcja pod formularzem (`#jak-to-dziala`, 3 kolumny):**
+3. **Sekcja pod formularzem (`#jak-to-dziala`, 1 kolumna mobile -> 3 kolumny `lg:`):**
    - Karta 1: **Test warstwy tekstowej PDF** (wykrywanie pustych PDF-ów z Canvy).
    - Karta 2: **Konkrety zamiast obowiązków** (weryfikacja liczb i metody XYZ/STAR).
    - Karta 3: **Dopasowanie do ogłoszenia** (brakujące kompetencje twarde).
 4. **Sekcja Cennik (`#cennik`):**
-   - Proste zestawienie 2 kart: **Darmowy podgląd (0 PLN)** (wynik ATS, status czytelności PDF, werdykt i 2 krytyczne błędy) vs **Pełny raport (12 PLN jednorazowo)** (4 oceny cząstkowe, wszystkie błędy, brakujące słowa kluczowe, przepisania Przed → Po, plan działania, eksport PDF + wysyłka na e-mail).
+   - Na mobile (`< 768px`) 1 kolumna; na `md:` 2 karty obok siebie: **Darmowy podgląd (0 PLN)** vs **Pełny raport (12 PLN jednorazowo)**.
 5. **Sekcja Bezpieczeństwo (`#bezpieczenstwo`):**
-   - Zwięzłe 3 filary Zero-Storage (przetwarzanie wyłącznie w RAM, brak kont i zapisu CV na serwerze, szyfrowanie AES-256-GCM w przeglądarce użytkownika).
+   - Zwięzłe 3 filary Zero-Storage (układ pionowy na mobile -> poziomy na desktopie): przetwarzanie wyłącznie w RAM, brak kont i zapisu CV na serwerze, szyfrowanie AES-256-GCM w przeglądarce użytkownika.
 
 ---
 
@@ -104,7 +109,8 @@ Kontener `1040px`.
   - **Brak danych w `localStorage`:** Jeśli użytkownik otworzył link w innej przeglądarce / trybie incognito, wyświetla kartę informacyjną: *„Zaszyfrowany raport nie znajduje się w pamięci tej przeglądarki (Zero-Storage — nie przechowujemy kopii na serwerze).”*
 - **Część A: Jawna (Darmowy podgląd):**
   1. **Banner Wyniku (Hero Raportu):**
-     - Lewa strona: Kołowy wskaźnik wyniku `overallScore` (np. `62 / 100` w `JetBrains Mono` + kolorowa etykieta statusu).
+     - Mobile (`< 768px`): układ pionowy wyśrodkowany (kołowy wskaźnik wyniku -> pigułka `✓ PDF czytelny dla ATS` -> werdykt AI); Desktop (`md:`): 3-kolumnowy układ poziomy.
+     - Lewa strona / góra: Kołowy wskaźnik wyniku `overallScore` (np. `62 / 100` w `JetBrains Mono` + kolorowa etykieta statusu).
      - Środek: Surowy werdykt AI (`summary`, 2–3 zdania).
      - Prawa strona: Pigułka statusu technicznego `✓ PDF czytelny dla ATS`.
   2. **Najważniejsze błędy krytyczne (Darmowe):**
@@ -123,26 +129,27 @@ Kontener `1040px`.
 Ten sam układ co Ekran 3, bez rozmycia, z nowym górnym paskiem akcji:
 
 1. **Pasek Akcji (Action Bar):**
+   - Mobile (`< 640px`): przyciski pełnej szerokości ułożone w stos (`Pobierz raport PDF`, `Wyślij PDF na e-mail`, poniżej `Nowy skan`); Desktop (`sm:`/`md:`): pasek poziomy.
    - Przycisk główny (`#0284C7`): **Pobierz raport PDF** (`POST /api/v1/reports/export-pdf`).
-   - Przycisk drugorzędny: **Wyślij PDF na e-mail** (otwiera modal z polem e-mail i komunikatem: *„Wyślemy PDF jednorazowo i natychmiast zapomnimy Twój adres”*; po wysyłce zmienia się w `✓ Wysłano na e-mail`).
+   - Przycisk drugorzędny: **Wyślij PDF na e-mail** (otwiera modal z polem e-mail i komunikatem: *„Wyślemy PDF jednorazowo i natychmiast zapomnimy Twój adres”*; na mobile modal ma szerokość `calc(100vw - 32px)`; po wysyłce przycisk zmienia się w `✓ Wysłano na e-mail`).
    - Przycisk tekstowy po prawej: **Nowy skan**.
-2. **Siatka 4 ocen cząstkowych:** 4 paski postępu `0–100` (`Czytelność ATS`, `Osiągnięcia i liczby`, `Dopasowanie słów kluczowych` [lub etykieta `Brak ogłoszenia` gdy `null`], `Struktura i formatowanie`).
+2. **Siatka 4 ocen cząstkowych:** 1 kolumna na mobile -> 2×2 na `md:`, 4 paski postępu `0–100` (`Czytelność ATS`, `Osiągnięcia i liczby`, `Dopasowanie słów kluczowych` [lub etykieta `Brak ogłoszenia` gdy `null`], `Struktura i formatowanie`).
 3. **Brakujące słowa kluczowe:**
    - Gdy `hasJobDescription === false`: zachęta do wklejenia ogłoszenia przy kolejnym skanie.
    - Gdy `hasJobDescription === true` i `missingKeywords.length === 0`: zielony komunikat potwierdzający pełne dopasowanie słów kluczowych.
-   - Gdy `missingKeywords.length > 0`: tagi/chipy w `JetBrains Mono`.
+   - Gdy `missingKeywords.length > 0`: zawijane tagi/chipy (`flex-wrap`) w `JetBrains Mono`.
 4. **Pełna lista błędów krytycznych:** Wszystkie wykryte błędy.
 5. **Sekcja „Przepisanie punktów (Przed → Po)”:**
-   - Karty dwukolumnowe:
-     - Lewa (pastelowa czerwień): **Obecna wersja** (`original`).
-     - Prawa (pastelowa zieleń): **Sugerowana poprawka pod ATS** (`improved`) + przycisk `Kopiuj`.
+   - Mobile (`< 768px`): pionowy stos (`Obecna wersja` nad `Sugerowaną poprawką pod ATS`); Desktop (`md:`): karty dwukolumnowe:
+     - Lewa/góra (pastelowa czerwień): **Obecna wersja** (`original`).
+     - Prawa/dół (pastelowa zieleń): **Sugerowana poprawka pod ATS** (`improved`) + przycisk `Kopiuj`.
      - Stopka karty: Krótkie uzasadnienie (`reason`).
 6. **Plan działania krok po kroku:** Numerowana checklista priorytetów do wdrożenia.
 
 ---
 
 ## 7. Ekran 5: Szuflada Historii Lokalnej (`localStorage` Drawer)
-Wysuwana z prawej strony po kliknięciu „Moje raporty” w nagłówku:
+Wysuwana z prawej strony po kliknięciu „Moje raporty” w nagłówku (na mobile szerokość `100vw`, na desktop `420px`):
 - Nagłówek: **Zapisane w tej przeglądarce (max 5)**
 - Informacja: *Raporty są przechowywane wyłącznie lokalnie na Twoim urządzeniu.*
 - Lista kart: Data skanu, wynik (`62/100`), status (`Darmowy podgląd` / `Odblokowany`), przycisk `Otwórz`.
