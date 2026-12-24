@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { DB } from '../core/env.js';
 import { createPgPool } from './pool.js';
 import type { DbQueryExecutor } from './types.js';
 
@@ -61,12 +62,11 @@ export async function runMigrations(
 }
 
 async function runCli(): Promise<void> {
-  const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) {
+  if (!DB.DATABASE_URL) {
     throw new Error('DATABASE_URL environment variable is required to run migrations');
   }
 
-  const pool = createPgPool(databaseUrl);
+  const pool = createPgPool();
   // Acquire a dedicated client so BEGIN/COMMIT/ROLLBACK execute on a single connection.
   const client = await pool.connect();
 

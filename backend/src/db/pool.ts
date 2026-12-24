@@ -1,6 +1,8 @@
 import { Pool } from 'pg';
+import { DB } from '../core/env';
 
-/** Creates a configured PostgreSQL connection pool from a connection URI. */
-export function createPgPool(connectionString: string): Pool {
+const defaultConnectionString = DB.DATABASE_URL.replace('<POSTGRES_USER>', DB.POSTGRES_USER).replace('<POSTGRES_PASSWORD>', DB.POSTGRES_PASSWORD).replace('<POSTGRES_DB>', DB.POSTGRES_DB);
+
+export function createPgPool(connectionString: string = defaultConnectionString): Pool {
   return new Pool({ connectionString });
 }
