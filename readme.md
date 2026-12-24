@@ -51,8 +51,8 @@ Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treś
 │   ├── SPEC.md                 # Specyfikacja techniczna, kontrakty API i baza danych
 │   └── UI_WIREFRAMES.md        # Design System (tokeny Penpot/Tailwind) i makiety ekranów
 ├── shared/                     # Współdzielone typy TypeScript (czyste typy, alias @shared/*)
-├── backend/                    # Niezależny projekt Node.js/Express (własny package.json) + Vitest/Supertest
-├── frontend/                   # Niezależny projekt React + Vite (własny package.json) + Tailwind + Vitest
+├── backend/                    # Niezależny projekt Node.js/Express (src/ + src/test/, własny package.json)
+├── frontend/                   # Niezależny projekt React + Vite (src/ + src/test/, własny package.json)
 ├── docker-compose.yml          # Kontenery: postgres, redis, backend z limitami RAM pod Mikrusa
 └── .env.example                # Szablon zmiennych środowiskowych
 ```

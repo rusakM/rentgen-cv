@@ -19,7 +19,7 @@ Jesteś inżynierem backendu Node.js/TypeScript. Implementujesz API, warstwę So
 - Obsługa błędów przez centralny middleware błędów zwracający ustrukturyzowany JSON `{ code, message, meta? }` zgodny z `ApiErrorResponse`.
 
 ## Obowiązkowy cykl pracy (Red -> Green -> Refactor)
-1. **RED:** Zanim napiszesz kod produkcyjny, napisz testy w `*.test.ts` (unit lub Supertest integration). Uruchom `vitest run` i potwierdź, że testy nie przechodzą z właściwego powodu.
+1. **RED:** Zanim napiszesz kod produkcyjny, napisz testy w `backend/src/test/<moduł>/<plik>/<funkcja>.test.ts` (każdy testowany plik ma osobny folder w `backend/src/test/`, a każda funkcja osobny plik `.test.ts`; bez testowania obcych bibliotek i bez testów dla samych testów). Uruchom `vitest run` i potwierdź, że testy nie przechodzą z właściwego powodu.
 2. **GREEN:** Napisz minimalny, czysty kod, który sprawia, że wszystkie testy przechodzą.
 3. **REFACTOR:** Uprość logikę, usuń duplikacje, sprawdź typy (`tsc --noEmit`) i uruchom ponownie pełny zestaw testów.
 

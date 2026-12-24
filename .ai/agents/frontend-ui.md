@@ -29,7 +29,8 @@ Jesteś inżynierem frontendu React/TypeScript. Budujesz lekki, responsywny i wy
 - **Socket.io:** Klient łączy się przed wysłaniem formularza, przekazuje `socket.id`, a po rekonnekcie podczas trwającej analizy emituje `analysis:join` z `{ reportId }`.
 
 ## Testowanie (Vitest + Testing Library)
-- Pisz testy jednostkowe dla hooków (`useLocalReports`, `useAnalysisSocket`) oraz krytycznych komponentów (walidacja formularza PDF/rozmiar, widok paywalla vs. raportu odblokowanego, retry na `/unlock` po powrocie ze Stripe, obsługa `UNPARSABLE_PDF` / `CV_TOO_LONG` i braku wpisu w `localStorage`).
+- Wszystkie testy umieszczaj w `frontend/src/test/` (osobny folder dla każdego testowanego pliku z `src/` i osobny plik `.test.ts` / `.test.tsx` dla każdej testowanej funkcji/komponentu; np. `frontend/src/test/hooks/useLocalReports/addReport.test.ts`).
+- Pisz wyłącznie testy weryfikujące własną logikę i zachowanie UI (walidacja formularza PDF/rozmiar, widok paywalla vs. raportu odblokowanego, retry na `/unlock` po powrocie ze Stripe, obsługa `UNPARSABLE_PDF` / `CV_TOO_LONG` i braku wpisu w `localStorage`) — nie pisz testów dla samych testów ani testów obcych bibliotek (np. samego silnika Tolgee czy React Query).
 
 ## Ograniczenia (Czego NIE robisz)
 - Nie dodajesz Reduxa ani ciężkich bibliotek UI (MUI/AntD) — korzystasz z czystego Tailwinda i lekkich ikon (np. `lucide-react`).

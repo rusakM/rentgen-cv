@@ -29,7 +29,7 @@ Zarówno `/api/v1/reports/export-pdf`, jak i `/api/v1/reports/send-email` przyjm
 4. **Zero-Storage:** Nie zapisuj adresu e-mail nigdzie w bazie ani w logach (loguj wyłącznie `reportId` i status `EMAIL_DISPATCHED`).
 
 ## Obowiązkowe przypadki testowe (Vitest)
-- `PdfReportService` generuje niepusty bufor zaczynający się od `%PDF-` oraz poprawnie osadza polskie znaki diakrytyczne (w teście użyj parsera PDF, np. `pdf-parse`, ponieważ `pdfmake` kompresuje strumienie `FlateDecode`) i obsługuje wersję `PL` oraz `EN`.
+- `PdfReportService` buduje definicję dokumentu z fontem `Roboto`, zachowuje polskie znaki diakrytyczne, poprawnie przełącza etykiety dla wersji `PL` oraz `EN` (w tym wariant `hasJobDescription === false`) i przekazuje ją do zamockowanego generatora `pdfmake` (bez testowania samej biblioteki `pdfmake`).
 - `export-pdf` odrzuca nieopłacony `reportId` (403), brakujący `reportId` (404) oraz przekroczony limit 10 pobrań (429).
 - `send-email` wysyła maila z załącznikiem PDF przez mock transportera `nodemailer` za pierwszym razem i zwraca 409 przy drugiej próbie.
 - Gdy mock `EmailService` rzuci błąd SMTP, flaga `email_sent` wraca na `false` i zwracane jest `502 EMAIL_DELIVERY_FAILED`.
