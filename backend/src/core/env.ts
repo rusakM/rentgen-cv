@@ -11,3 +11,7 @@ export namespace DB {
 export namespace Redis {
     export const REDIS_URL: string = process.env.REDIS_URL || '';
 }
+
+export namespace Crypto {
+    export const REPORT_ENCRYPTION_KEY: string = process.env.REPORT_ENCRYPTION_KEY || '';
+}
