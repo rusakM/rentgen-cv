@@ -13,9 +13,15 @@ Jesteś inżynierem backendu Node.js/TypeScript. Implementujesz API, warstwę So
   - Eksport PDF i e-mail -> `.ai/skills/pdf-email-export.md`
 
 ## Stack i standardy kodu
-- Runtime: Node.js 20+, TypeScript (`strict: true`, bezwzględny zakaz `any`).
-- Framework i biblioteki: Express (`app.set('trust proxy', 1)`), Socket.io (pokoje `report:${reportId}` + `setImmediate` po `202`), Multer (`memoryStorage`, uruchamiany **po** weryfikacji nagłówka `X-Turnstile-Token` i sprawdzeniu limitu w Redisie), Joi, `pg`, Redis (`ioredis`), `@google/genai`, `stripe`, `pdf-parse` (bezpieczny import `pdf-parse/lib/pdf-parse.js` + lokalne typy `.d.ts`), `pdfmake`, `nodemailer` (SMTP Brevo).
-- Architektura warstwowa z Dependency Injection (Routes -> Middlewares/Joi Validation -> Services -> Gateways/Repositories), co umożliwia pełne mockowanie zależności w testach.
+- Runtime: Node.js 20+, TypeScript (`strict: true`, bezwzględny zakaz `any`). Domyślny port backendu to **`8081`** (frontend Vite używa portu **`3000`**).
+- Framework i biblioteki: Express (`app.set('trust proxy', 1)`), `helmet`, `cors` (walidacja whitelisty originów z `App.ALLOWED_ORIGINS` w `app.ts`), Socket.io (`src/sockets/` + pokoje `report:${reportId}` + `setImmediate` po `202`), Multer (`memoryStorage`, uruchamiany **po** weryfikacji nagłówka `X-Turnstile-Token` i sprawdzeniu limitu w Redisie), Joi, `pg`, Redis (`ioredis`), `@google/genai`, `stripe`, `pdf-parse` (bezpieczny import `pdf-parse/lib/pdf-parse.js` + lokalne typy `.d.ts`), `pdfmake`, `nodemailer` (SMTP Brevo).
+- Konwencje struktury backendu (`backend/src/`):
+  - `core/env.ts` zawiera wyłącznie zmienne i stałe (`DB`, `Redis`, `Crypto`, `App`, itd.) — **bez funkcji**.
+  - Wszystkie ścieżki API definiuje jeden plik `src/routes.ts` jako obiekt pogrupowany domenowo (`API_PREFIX`, `API_ROUTES`).
+  - Zamiast katalogu wielu plików `routes/` używamy `src/controllers/`: `controllers/index.ts` tworzy i eksportuje jeden główny `router` (jedyny router importowany w `app.ts`), a każdy kontroler domyślnie eksportuje funkcję `setupRouting(router)` rejestrującą wszystkie jego ścieżki.
+  - **Zakaz funkcji anonimowych przy definiowaniu endpointów** — do metod routera przekazuj wyłącznie nazwane funkcje handlerów. Funkcje middleware i handlery muszą mieć jawnie określone parametry `(req: Request, res: Response)` oraz opcjonalnie `next: NextFunction` (lub `(err: unknown, req: Request, res: Response, next: NextFunction)`).
+  - Warstwa WebSockets znajduje się w `src/sockets/`, a `src/index.ts` (lub `app.ts`) wywołuje wyłącznie `initSockets(...)`. Funkcje pomocnicze i probe'y połączeń (np. `pingRedisUrl`, healthchecki DB) trzymaj w wydzielonych modułach (`core/`, `db/`), nie bezpośrednio w `index.ts`.
+- Architektura warstwowa z Dependency Injection (`Controllers/Routes -> Middlewares/Joi Validation -> Services -> Repositories`), co umożliwia pełne mockowanie zależności w testach.
 - Obsługa błędów przez centralny middleware błędów zwracający ustrukturyzowany JSON `{ code, message, meta? }` zgodny z `ApiErrorResponse`.
 
 ## Obowiązkowy cykl pracy (Red -> Green -> Refactor)

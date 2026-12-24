@@ -1,4 +1,4 @@
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 WORKDIR /app
 
 FROM base AS deps
@@ -11,7 +11,7 @@ COPY backend/tsconfig*.json ./
 COPY backend/vitest.config.ts ./
 COPY shared/ /app/shared/
 COPY backend/src/ ./src/
-EXPOSE 3000
+EXPOSE 8081
 CMD ["npm", "run", "dev"]
 
 FROM deps AS builder
@@ -20,12 +20,12 @@ COPY shared/ ./shared/
 COPY backend/src/ ./backend/src/
 RUN cd /app/backend && npm run build
 
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app/backend
 ENV NODE_ENV=production
 COPY backend/package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=builder /app/backend/dist ./dist
 USER node
-EXPOSE 3000
+EXPOSE 8081
 CMD ["node", "dist/backend/src/index.js"]

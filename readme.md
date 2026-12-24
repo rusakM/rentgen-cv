@@ -51,10 +51,10 @@ Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treś
 │   ├── SPEC.md                 # Specyfikacja techniczna, kontrakty API i baza danych
 │   └── UI_WIREFRAMES.md        # Design System (tokeny Penpot/Tailwind) i makiety ekranów
 ├── shared/                     # Współdzielone typy TypeScript (czyste typy, alias @shared/*)
-├── backend/                    # Niezależny projekt Node.js/Express (src/ + src/test/, własny package.json)
-├── frontend/                   # Niezależny projekt React + Vite (src/ + src/test/, własny package.json)
-├── docker-compose.yml          # Kontenery: postgres, redis, backend z limitami RAM pod Mikrusa
-└── .env.example                # Szablon zmiennych środowiskowych
+├── backend/                    # Niezależny projekt Node.js/Express (port 8081, src/ + src/test/, własny package.json)
+├── frontend/                   # Niezależny projekt React + Vite (port 3000, src/ + src/test/, własny package.json)
+├── docker-compose.yml          # Produkcja: postgres, redis, backend z limitami RAM pod Mikrusa
+└── docker-compose.dev.yml      # Development: wspólny start postgres, redis i backend (hot-reload)
 ```
 
 ---
@@ -67,10 +67,7 @@ Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treś
 * Klucze API: Google AI Studio (Gemini), Stripe (Tryb testowy + Stripe CLI do webhooków), Cloudflare Turnstile (klucze testowe), serwer **Tolgee** (`VITE_TOLGEE_API_URL` + `VITE_TOLGEE_API_KEY` do trybu dev i `tolgee pull`)
 
 ### 2. Konfiguracja zmiennych środowiskowych
-Skopiuj szablon i uzupełnij wartości:
-```bash
-cp .env.example .env
-```
+Utwórz i uzupełnij lokalne pliki `backend/.env` (zmienne bazy, Redisa, port `8081`, `ALLOWED_ORIGINS=http://localhost:3000`, klucze API i SMTP) oraz `frontend/.env` (`VITE_*`).
 *Wskazówka:* Klucz `REPORT_ENCRYPTION_KEY` (dokładnie 32 bajty w formacie hex) wygenerujesz poleceniem:
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -78,13 +75,10 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ### 3. Start infrastruktury i aplikacji
 ```bash
-# Uruchomienie PostgreSQL i Redisa w Dockerze
-docker compose up -d postgres redis
+# Uruchomienie całego stosu backendowego (postgres, redis, backend) w trybie dev
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 
-# Instalacja zależności i start backendu (terminal 1)
-cd backend && npm install && npm run dev
-
-# Instalacja zależności i start frontendu Vite (terminal 2)
+# Instalacja zależności i start frontendu Vite na porcie 3000 (osobny terminal)
 cd frontend && npm install && npm run dev
 ```
 

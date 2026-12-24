@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS payment_sessions (
 5. Zwróć `{ checkoutUrl: session.url }`.
 
 ## Implementacja Webhooka (`POST /api/v1/payments/webhook`)
-1. KRYTYCZNE: Zarejestruj middleware `express.raw({ type: 'application/json' })` dla tej trasy przed globalnym `express.json()`.
+1. KRYTYCZNE: Dla trasy webhooka (`API_ROUTES.payments.webhook`) użyj `express.raw({ type: 'application/json' })` tak, aby globalny parser `express.json()` z `app.ts` nie skonsumował wcześniej surowego bufora żądania (np. pomijając parser JSON dla ścieżki webhooka i rejestrując `express.raw` w `paymentsController`).
 2. Pobierz nagłówek `stripe-signature` i wywołaj `stripe.webhooks.constructEvent(req.body, sig, STRIPE_WEBHOOK_SECRET)`. Błąd weryfikacji -> `400 Bad Request` (`INVALID_WEBHOOK_SIGNATURE`).
 3. Obsługuj zdarzenie `checkout.session.completed` (oraz `checkout.session.async_payment_succeeded` dla metod asynchronicznych):
     - Odczytaj `reportId` z `session.metadata.reportId` i zweryfikuj `session.payment_status === 'paid'`.
