@@ -1,0 +1,22 @@
+# Dependencies & build artifacts
+**/node_modules
+**/dist
+**/coverage
+**/.vite
+
+# Git & local env
+.git
+.env
+.env.*
+
+# Persistent container data
+pg_data
+redis_data
+
+# Non-backend directories
+frontend
+deploy
+docs
+.ai
+readme.md
+*.log

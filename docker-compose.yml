@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    env_file:
+      - ./backend/.env
+    command: ["postgres", "-c", "shared_buffers=128MB"]
+    volumes:
+      - ./pg_data:/var/lib/postgresql/data
+    networks:
+      rentgencv_net:
+        aliases:
+          - postgre
+          - postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER:-postgres}\" -d \"$${POSTGRES_DB:-rentgencv}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    env_file:
+      - ./backend/.env
+    command:
+      [
+        "sh",
+        "-c",
+        "exec redis-server --port \"$${REDIS_PORT:-6380}\" --maxmemory 64mb --maxmemory-policy allkeys-lru --appendonly yes"
+      ]
+    volumes:
+      - ./redis_data:/data
+    networks:
+      - rentgencv_net
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -p \"$${REDIS_PORT:-6380}\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: runner
+    restart: unless-stopped
+    mem_limit: 384m
+    env_file:
+      - ./backend/.env
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - rentgencv_net
+
+networks:
+  rentgencv_net:
+    driver: bridge
