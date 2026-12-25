@@ -27,3 +27,7 @@ export namespace App {
         .map((origin) => origin.trim())
         .filter(Boolean);
 }
+
+export namespace AI {
+    export const GEMINI_API_KEY: string = process.env.GEMINI_API_KEY || '';
+}
