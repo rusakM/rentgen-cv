@@ -20,14 +20,23 @@ export namespace App {
     export type NodeEnvT = 'dev' | 'production'
     export const NODE_ENV: NodeEnvT = process.env.NODE_ENV as NodeEnvT || 'dev';
     export const PORT: number = Number(process.env.PORT) || 8081;
-    export const CORS_ORIGIN: string =
-        process.env.CORS_ORIGIN || (NODE_ENV === 'production' ? '' : 'http://localhost:3000');
-    export const ALLOWED_ORIGINS: string[] = (process.env.ALLOWED_ORIGINS?.toString() || CORS_ORIGIN)
+    export const ALLOWED_ORIGINS: string[] = (process.env.ALLOWED_ORIGINS || '')
         .split(';')
         .map((origin) => origin.trim())
-        .filter(Boolean);
+        .filter(Boolean) ?? ['*'];
 }
 
 export namespace AI {
     export const GEMINI_API_KEY: string = process.env.GEMINI_API_KEY || '';
+}
+
+export namespace Turnstile {
+    export const SECRET_KEY: string = process.env.TURNSTILE_SECRET_KEY || '';
+}
+
+export namespace RateLimit {
+    export const WHITELIST: string[] = (process.env.RATE_LIMIT_WHITELIST || '')
+        .split(/[;,]/)
+        .map((ip) => ip.trim())
+        .filter(Boolean) ?? [];
 }

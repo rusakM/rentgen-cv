@@ -2,6 +2,7 @@ import http from 'node:http';
 import { createApp } from './app.js';
 import { App } from './core/env.js';
 import { closePgPool } from './db/healthCheck.js';
+import { closeRedisClient } from './core/redisClient.js';
 import { initSockets } from './sockets/index.js';
 
 export const APP_NAME = 'RentgenCV';
@@ -17,7 +18,7 @@ function startServer(): void {
 
   const shutdown = (): void => {
     server.close(() => {
-      void closePgPool();
+      void Promise.all([closePgPool(), closeRedisClient()]);
     });
   };
 

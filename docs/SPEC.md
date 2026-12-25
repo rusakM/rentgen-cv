@@ -9,7 +9,7 @@
   - **Redis 7:** Wyłącznie Rate Limiting per IP (brak cache'owania raportów).
 - **Frontend:** React (Vite na porcie **`3000`** + TypeScript), Tailwind CSS (**RWD w podejściu Mobile-First** — bazowe style projektowane pod `360–390px`, progresywne rozszerzanie przez `sm:`/`md:`/`lg:`, strefy dotyku min. `44px`, zero poziomego przepełnienia), TanStack Query (React Query), Axios, `socket.io-client`, Cloudflare Turnstile, **Tolgee (`@tolgee/react`, serwer Tolgee, `PL` domyślny + `EN`; aktywny język Tolgee jest jednocześnie parametrem `language` wygenerowanego raportu)**, `localStorage` (persystencja raportów po stronie przeglądarki).
 - **Struktura projektów:** Dwa niezależne projekty npm — `backend/` (`backend/package.json`) oraz `frontend/` (`frontend/package.json` z **Vite**), bez głównego `package.json` z workspaces. Współdzielone czyste typy z `shared/types/index.ts` są importowane przez alias TypeScript/Vite `@shared/*` (`../shared/*`).
-- **Infrastruktura:** Docker Compose z 3 kontenerami (`postgres`, `redis`, `backend` zbindowany na `127.0.0.1:8081`, bez kontenera Nginx w Compose) wdrożony na VPS **Mikrus** z twardymi limitami pamięci (Redis `--maxmemory 64mb --maxmemory-policy allkeys-lru`, Postgres `shared_buffers=128MB`, brak Puppeteera/Chromium). Statyczny build `frontend/dist/` oraz reverse proxy dla `/api/` i `/socket.io/` obsługuje istniejący **Nginx na hoście** (szablon `deploy/nginx/rentgencv.conf`). Dozwolone originy CORS dla Express i Socket.io konfigurowane przez `ALLOWED_ORIGINS` (lub `CORS_ORIGIN`).
+- **Infrastruktura:** Docker Compose z 3 kontenerami (`postgres`, `redis`, `backend` zbindowany na `127.0.0.1:8081`, bez kontenera Nginx w Compose) wdrożony na VPS **Mikrus** z twardymi limitami pamięci (Redis `--maxmemory 64mb --maxmemory-policy allkeys-lru`, Postgres `shared_buffers=128MB`, brak Puppeteera/Chromium). Statyczny build `frontend/dist/` oraz reverse proxy dla `/api/` i `/socket.io/` obsługuje istniejący **Nginx na hoście** (szablon `deploy/nginx/rentgencv.conf`). Dozwolone originy CORS dla Express i Socket.io konfigurowane przez `ALLOWED_ORIGINS` (lista rozdzielona `;`).
 - **Metodologia:** Spec-Driven Development (SDD) + Test-Driven Development (TDD z **Vitest**, **Supertest** i **Testing Library**).
 
 ---
@@ -310,7 +310,7 @@ export interface HealthResponse {
 ---
 
 ## 7. Zmienne Środowiskowe (`backend/.env` / `frontend/.env`)
-- **Aplikacja i sieć:** `NODE_ENV`, `PORT` (domyślnie `8081`), `FRONTEND_URL` (np. `http://localhost:3000`), `ALLOWED_ORIGINS` / `CORS_ORIGIN`
+- **Aplikacja i sieć:** `NODE_ENV`, `PORT` (domyślnie `8081`), `FRONTEND_URL` (np. `http://localhost:3000`), `ALLOWED_ORIGINS` (lista originów rozdzielona `;`), `RATE_LIMIT_WHITELIST` (opcjonalna lista IP rozdzielona `;` lub `,` z `.env`, domyślnie pusta `[]`)
 - **Bazy danych:** `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `REDIS_PORT` (`6380`), `DATABASE_URL`, `REDIS_URL`
 - **Kryptografia i API zewnętrzne:** `REPORT_ENCRYPTION_KEY` (64 znaki hex = 32B), `GEMINI_API_KEY`, `TURNSTILE_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
 - **E-mail (Nodemailer + Brevo SMTP):** `SMTP_HOST` (np. `smtp-relay.brevo.com`), `SMTP_PORT` (np. `587`), `SMTP_SECURE` (`false` dla 587 STARTTLS), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
