@@ -24,6 +24,15 @@ export interface PdfReportLabels {
   emptyList: string;
 }
 
+/** Localized transactional email subject and body sections resolved from Tolgee cache. */
+export interface EmailReportTemplates {
+  subject: string;
+  greeting: string;
+  intro: string;
+  scoreLine: string;
+  footer: string;
+}
+
 /** Optional configuration for `createTranslationService`. */
 export interface TranslationServiceOptions {
   cacheDir?: string;
@@ -33,4 +42,5 @@ export interface TranslationServiceOptions {
 export interface TranslationService {
   get(language: ReportLanguage, key: string, fallback?: string): Promise<string>;
   getPdfLabels(language: ReportLanguage): Promise<PdfReportLabels>;
+  getEmailTemplates(language: ReportLanguage): Promise<EmailReportTemplates>;
 }

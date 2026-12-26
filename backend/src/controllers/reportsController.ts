@@ -1,10 +1,15 @@
-import type { UnlockReportRequest, UnlockReportResponse } from '@shared/types';
+import type {
+  SendEmailRequest,
+  SendEmailResponse,
+  UnlockReportRequest,
+  UnlockReportResponse,
+} from '@shared/types';
 import type { NextFunction, Request, Response, Router } from 'express';
 import type Joi from 'joi';
 import { AppError } from '../core/errors.js';
 import type { ReportsControllerDeps } from '../models/reports.js';
 import { API_ROUTES } from '../routes.js';
-import { reportAccessSchema } from '../schemas/reportsSchema.js';
+import { reportAccessSchema, sendEmailSchema } from '../schemas/reportsSchema.js';
 import { getDefaultReportAccessService } from '../services/reportAccessService.js';
 
 function validateBody<T>(
@@ -77,6 +82,26 @@ export default function setupRouting(
     }
   }
 
+  async function handleSendEmail(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    const payload = validateBody<SendEmailRequest>(sendEmailSchema, req.body, next);
+    if (!payload) {
+      return;
+    }
+
+    try {
+      const accessService = deps?.reportAccessService ?? getDefaultReportAccessService();
+      const responsePayload: SendEmailResponse = await accessService.sendEmail(payload);
+      res.status(200).json(responsePayload);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   router.post(API_ROUTES.reports.unlock, handleUnlockReport);
   router.post(API_ROUTES.reports.exportPdf, handleExportPdf);
+  router.post(API_ROUTES.reports.sendEmail, handleSendEmail);
 }

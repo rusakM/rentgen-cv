@@ -68,6 +68,23 @@ describe('TranslationService', () => {
     expect(enLabels.missingKeywordsTitle).toBe('Missing Keywords');
   });
 
+  it('loads and merges email.* templates from Tolgee JSON files and provides PL/EN defaults', async () => {
+    const cacheDir = await createTempCacheDir();
+    await writeFile(
+      path.join(cacheDir, 'pl.json'),
+      JSON.stringify({ email: { subject: 'Tolgee: Twój Raport ATS' } }),
+      'utf8',
+    );
+
+    const service = createTranslationService({ cacheDir });
+    const plEmail = await service.getEmailTemplates('PL');
+    const enEmail = await service.getEmailTemplates('EN');
+
+    expect(plEmail.subject).toBe('Tolgee: Twój Raport ATS');
+    expect(plEmail.scoreLine).toContain('{score}');
+    expect(enEmail.subject).toBe('Your Full RentgenCV ATS Report (PDF)');
+  });
+
   it('falls back gracefully to defaults when a cached JSON file is invalid', async () => {
     const cacheDir = await createTempCacheDir();
     await writeFile(path.join(cacheDir, 'pl.json'), '{broken-json', 'utf8');

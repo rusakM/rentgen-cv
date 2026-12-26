@@ -10,6 +10,7 @@ const REPORT_ID = '11111111-1111-4111-8111-111111111111';
 
 function createReportsTestApp(unlockMock?: ReportAccessService['unlockReport']) {
   const reportAccessService: ReportAccessService = {
+    sendEmail: vi.fn(),
     exportPdf: vi.fn(),
     unlockReport:
       unlockMock ??

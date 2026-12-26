@@ -32,6 +32,15 @@ export namespace Stripe {
     export const WEBHOOK_SECRET: string = process.env.STRIPE_WEBHOOK_SECRET || '';
 }
 
+export namespace Smtp {
+    export const HOST: string = process.env.SMTP_HOST || '';
+    export const PORT: number = Number(process.env.SMTP_PORT) || 587;
+    export const SECURE: boolean = process.env.SMTP_SECURE === 'true';
+    export const USER: string = process.env.SMTP_USER || '';
+    export const PASS: string = process.env.SMTP_PASS || '';
+    export const FROM: string = process.env.SMTP_FROM || '';
+}
+
 export namespace AI {
     export const GEMINI_API_KEY: string = process.env.GEMINI_API_KEY || '';
 }
