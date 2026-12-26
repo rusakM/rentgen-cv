@@ -1,7 +1,7 @@
 import cors, { type CorsOptions } from 'cors';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import helmet from 'helmet';
-import apiRouter from './controllers/index.js';
+import apiRouter, { webhookRouter } from './controllers/index.js';
 import { App } from './core/env.js';
 import { AppError } from './core/errors.js';
 import { errorHandler as defaultErrorHandler } from './middlewares/errorHandler.js';
@@ -37,6 +37,8 @@ export function createApp(options: AppOptions = {}): Express {
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors(createCorsOptions(allowedOrigins)));
+
+  app.use(API_PREFIX, webhookRouter);
   app.use(express.json({ limit: '1mb' }));
 
   app.use(API_PREFIX, apiRouter);
