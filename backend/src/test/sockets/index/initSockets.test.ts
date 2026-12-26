@@ -3,16 +3,17 @@ import { AnalysisStep } from '@shared/enums';
 import type { AnalysisCompletedEvent, AnalysisErrorEvent, AnalysisProgressEvent } from '@shared/types';
 import { io as createClient, type Socket as ClientSocket } from 'socket.io-client';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { SocketInitOptions } from '../../../models/sockets.js';
 import { createAnalysisProgressEmitter } from '../../../sockets/analysisProgressEmitter.js';
 import { initSockets } from '../../../sockets/index.js';
 
 const activeClients: ClientSocket[] = [];
 const activeHttpServers: http.Server[] = [];
 
-async function startTestServer(allowedOrigins: string[] = ['http://localhost:3000']) {
+async function startTestServer(options: SocketInitOptions = { allowedOrigins: ['http://localhost:3000'], requireOrigin: false }) {
   const httpServer = http.createServer();
   activeHttpServers.push(httpServer);
-  const ioServer = initSockets(httpServer, { allowedOrigins });
+  const ioServer = initSockets(httpServer, options);
 
   await new Promise<void>((resolve) => {
     httpServer.listen(0, '127.0.0.1', resolve);
@@ -91,8 +92,25 @@ describe('initSockets', () => {
     expect(receivedErrors).toEqual([]);
   });
 
-  it('rejects WebSocket handshake when Origin header is outside ALLOWED_ORIGINS', async () => {
-    const { url } = await startTestServer(['http://localhost:3000']);
-    await expect(connectClient(url, { Origin: 'https://evil.example.com' })).rejects.toThrow();
+  it('enforces Origin strictly in production mode while permitting missing Origin only in dev mode', async () => {
+    const devServer = await startTestServer({ allowedOrigins: ['http://localhost:3000'], requireOrigin: false });
+    await expect(connectClient(devServer.url)).resolves.toBeDefined();
+    await expect(connectClient(devServer.url, { Origin: 'https://evil.example.com' })).rejects.toThrow();
+
+    const prodServer = await startTestServer({ allowedOrigins: ['https://rentgencv.pl'], requireOrigin: true });
+    await expect(connectClient(prodServer.url)).rejects.toThrow();
+    await expect(connectClient(prodServer.url, { Origin: 'https://rentgencv.pl' })).resolves.toBeDefined();
+  });
+
+  it('caps concurrent socket connections per IP to prevent WebSocket flood DoS', async () => {
+    const { url } = await startTestServer({ allowedOrigins: ['http://localhost:3000'], requireOrigin: false, maxConnectionsPerIp: 2 });
+
+    const c1 = await connectClient(url);
+    await connectClient(url);
+    await expect(connectClient(url)).rejects.toThrow();
+
+    c1.disconnect();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await expect(connectClient(url)).resolves.toBeDefined();
   });
 });

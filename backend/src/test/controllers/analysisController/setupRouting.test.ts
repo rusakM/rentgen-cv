@@ -66,6 +66,7 @@ function mockTurnstileFetch(success = true) {
 beforeEach(() => {
   vi.clearAllMocks();
   redisStoreMock.get.mockResolvedValue(null);
+  redisStoreMock.incr.mockResolvedValue(1);
 });
 
 describe('analysisController POST /api/v1/analyze', () => {
@@ -144,9 +145,21 @@ describe('analysisController POST /api/v1/analyze', () => {
     expect(runAnalysisMock).not.toHaveBeenCalled();
   });
 
-  it('blocks with 429 or 403 prior to Multer file upload', async () => {
+  it('blocks with 429 (burst or daily limit) or 403 prior to Multer file upload', async () => {
     const fetchMock = mockTurnstileFetch(true);
     const app = createAnalyzeTestApp();
+
+    redisStoreMock.incr.mockResolvedValueOnce(11);
+    const burstRes = await request(app)
+      .post('/api/v1/analyze')
+      .set('X-Turnstile-Token', 'valid-token')
+      .field('targetMarket', TargetMarket.PL_EU)
+      .field('language', ReportLanguage.PL)
+      .field('socketId', 'socket-1')
+      .attach('cvFile', Buffer.from('%PDF-1.7\n'), { filename: 'cv.pdf', contentType: 'application/pdf' });
+    expect(burstRes.status).toBe(HttpStatus.TOO_MANY_REQUESTS);
+    expect(burstRes.body.code).toBe(ErrorCode.RATE_LIMIT_EXCEEDED);
+    expect(fetchMock).not.toHaveBeenCalled();
 
     redisStoreMock.get.mockResolvedValueOnce('3');
     const rateRes = await request(app)

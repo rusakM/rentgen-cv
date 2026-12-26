@@ -9,6 +9,7 @@ import { createPaymentSessionRepository } from '../repositories/paymentSessionRe
 
 const REPORT_PRICE_GROSZ = 1200;
 const PAYMENT_CURRENCY = 'pln';
+const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const HANDLED_WEBHOOK_EVENTS = new Set<string>([
   StripeWebhookEventType.CHECKOUT_SESSION_COMPLETED,
   StripeWebhookEventType.CHECKOUT_SESSION_ASYNC_PAYMENT_SUCCEEDED,
@@ -150,7 +151,7 @@ async function executeProcessWebhook(deps: StripePaymentServiceDeps, rawBody: Bu
     throw new AppError(ErrorCode.INVALID_WEBHOOK_SIGNATURE, HttpStatus.BAD_REQUEST, 'Invalid Stripe webhook signature');
   }
 
-  if (HANDLED_WEBHOOK_EVENTS.has(event.type) && event.paymentStatus === StripePaymentStatus.PAID && event.reportId) {
+  if (HANDLED_WEBHOOK_EVENTS.has(event.type) && event.paymentStatus === StripePaymentStatus.PAID && event.reportId && UUID_V4_REGEX.test(event.reportId)) {
     await deps.paymentSessionRepo.markPaidIdempotent(event.reportId);
   }
 

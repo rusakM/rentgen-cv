@@ -1,8 +1,4 @@
-import type {
-  AnalysisCompletedEvent,
-  AnalysisErrorEvent,
-  AnalysisProgressEvent,
-} from '@shared/types';
+import type { AnalysisCompletedEvent, AnalysisErrorEvent, AnalysisProgressEvent } from '@shared/types';
 
 /** Minimal connected socket contract required to join report rooms. */
 export interface SocketRoomClient {
@@ -35,6 +31,9 @@ export interface AnalysisProgressEmitter {
 /** Optional Socket.io server initialization configuration. */
 export interface SocketInitOptions {
   allowedOrigins?: readonly string[];
+  requireOrigin?: boolean;
+  maxConnectionsPerIp?: number;
+  maxJoinEventsPerWindow?: number;
 }
 
 /** Standard Socket.io Engine CORS origin callback signature. */

@@ -4,6 +4,7 @@ import type { Request, Response, Router } from 'express';
 import { HttpStatus } from '../core/enums.js';
 import { pingRedisUrl } from '../core/redisHealth.js';
 import { checkPostgresHealth } from '../db/healthCheck.js';
+import { rateLimitHealthGuard } from '../middlewares/rateLimitGuard.js';
 import { noStoreHeaders } from '../middlewares/securityHeaders.js';
 import { API_ROUTES } from '../routes.js';
 
@@ -32,5 +33,5 @@ export async function handleGetHealth(req: Request, res: Response): Promise<void
 
 /** Registers health check endpoints onto the shared API router. */
 export default function setupRouting(router: Router): void {
-  router.get(API_ROUTES.health.check, noStoreHeaders, handleGetHealth);
+  router.get(API_ROUTES.health.check, noStoreHeaders, rateLimitHealthGuard, handleGetHealth);
 }

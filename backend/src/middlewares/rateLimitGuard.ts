@@ -3,9 +3,12 @@ import { getRedisClient } from '../core/redisClient.js';
 import type { RedisRateLimiter } from '../models/security.js';
 import { createRedisRateLimiter } from '../services/redisRateLimiter.js';
 
+const ONE_MINUTE_SECONDS = 60;
 const FIFTEEN_MINUTES_SECONDS = 900;
 
 let cachedAnalyzeLimiter: RedisRateLimiter | null = null;
+let cachedAnalyzeBurstLimiter: RedisRateLimiter | null = null;
+let cachedHealthLimiter: RedisRateLimiter | null = null;
 let cachedCheckoutLimiter: RedisRateLimiter | null = null;
 let cachedReportsLimiter: RedisRateLimiter | null = null;
 let cachedPdfExportLimiter: RedisRateLimiter | null = null;
@@ -18,6 +21,24 @@ function extractClientIp(req: Request): string {
 function getAnalyzeLimiter(): RedisRateLimiter {
   cachedAnalyzeLimiter ??= createRedisRateLimiter(getRedisClient());
   return cachedAnalyzeLimiter;
+}
+
+function getAnalyzeBurstLimiter(): RedisRateLimiter {
+  cachedAnalyzeBurstLimiter ??= createRedisRateLimiter(getRedisClient(), {
+    keyPrefix: 'ratelimit:analyze-burst:',
+    maxRequests: 10,
+    ttlSeconds: ONE_MINUTE_SECONDS,
+  });
+  return cachedAnalyzeBurstLimiter;
+}
+
+function getHealthLimiter(): RedisRateLimiter {
+  cachedHealthLimiter ??= createRedisRateLimiter(getRedisClient(), {
+    keyPrefix: 'ratelimit:health:',
+    maxRequests: 60,
+    ttlSeconds: ONE_MINUTE_SECONDS,
+  });
+  return cachedHealthLimiter;
 }
 
 function getCheckoutLimiter(): RedisRateLimiter {
@@ -56,7 +77,7 @@ function getEmailLimiter(): RedisRateLimiter {
   return cachedEmailLimiter;
 }
 
-/** Executes a rate-limiter check or atomic consume before passing control downstream. */
+/** Executes a fail-closed rate-limiter check or atomic consume before passing control downstream. */
 export async function executeRateLimitCheck(rateLimiter: RedisRateLimiter, consume: boolean, req: Request, next: NextFunction): Promise<void> {
   const clientIp = extractClientIp(req);
 
@@ -77,9 +98,19 @@ export function createRateLimitGuard(rateLimiter: RedisRateLimiter): RequestHand
   return (req: Request, _res: Response, next: NextFunction): Promise<void> => executeRateLimitCheck(rateLimiter, false, req, next);
 }
 
+/** Throttles short-window `/analyze` bursts (10 req / min) prior to Turnstile and daily quota check. */
+export function rateLimitAnalyzeBurstGuard(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  return executeRateLimitCheck(getAnalyzeBurstLimiter(), true, req, next);
+}
+
 /** Checks daily `/analyze` quota prior to Turnstile and Multer buffering (incremented after PDF parse). */
 export function rateLimitAnalyzeGuard(req: Request, _res: Response, next: NextFunction): Promise<void> {
   return executeRateLimitCheck(getAnalyzeLimiter(), false, req, next);
+}
+
+/** Throttles `/health` readiness probes per IP (60 req / min) to protect PG pool and Redis sockets. */
+export function rateLimitHealthGuard(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  return executeRateLimitCheck(getHealthLimiter(), true, req, next);
 }
 
 /** Throttles `/payments/checkout` requests per IP (20 req / 15 min) against Stripe session spam. */

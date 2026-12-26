@@ -3,7 +3,7 @@ import type { AnalyzeResponse } from '@shared/types';
 import type { Request, Response, Router } from 'express';
 import { HttpStatus } from '../core/enums.js';
 import { pdfUploadMiddleware, requireValidPdfBuffer } from '../middlewares/pdfUpload.js';
-import { rateLimitAnalyzeGuard } from '../middlewares/rateLimitGuard.js';
+import { rateLimitAnalyzeBurstGuard, rateLimitAnalyzeGuard } from '../middlewares/rateLimitGuard.js';
 import { noStoreHeaders } from '../middlewares/securityHeaders.js';
 import { verifyTurnstileGuard } from '../middlewares/turnstileGuard.js';
 import { validateAnalysisBody } from '../middlewares/validateBody.js';
@@ -47,5 +47,5 @@ export function handleAnalyze(req: Request, res: Response): void {
 
 /** Registers CV analysis endpoints onto the shared API router. */
 export default function setupRouting(router: Router): void {
-  router.post(API_ROUTES.analysis.analyze, noStoreHeaders, rateLimitAnalyzeGuard, verifyTurnstileGuard, pdfUploadMiddleware, requireValidPdfBuffer, validateAnalysisBody, handleAnalyze);
+  router.post(API_ROUTES.analysis.analyze, noStoreHeaders, rateLimitAnalyzeBurstGuard, rateLimitAnalyzeGuard, verifyTurnstileGuard, pdfUploadMiddleware, requireValidPdfBuffer, validateAnalysisBody, handleAnalyze);
 }

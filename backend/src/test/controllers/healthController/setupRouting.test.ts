@@ -1,12 +1,17 @@
-import { HealthStatus, ServiceHealthState } from '@shared/enums';
+import { ErrorCode, HealthStatus, ServiceHealthState } from '@shared/enums';
 import express, { Router } from 'express';
 import request from 'supertest';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpStatus } from '../../../core/enums.js';
 
-const { checkPostgresHealthMock, pingRedisUrlMock } = vi.hoisted(() => ({
+const { checkPostgresHealthMock, pingRedisUrlMock, redisStoreMock } = vi.hoisted(() => ({
   checkPostgresHealthMock: vi.fn<() => Promise<boolean>>(),
   pingRedisUrlMock: vi.fn<() => Promise<boolean>>(),
+  redisStoreMock: {
+    get: vi.fn<() => Promise<string | null>>().mockResolvedValue(null),
+    incr: vi.fn<() => Promise<number>>().mockResolvedValue(1),
+    expire: vi.fn<() => Promise<number>>().mockResolvedValue(1),
+  },
 }));
 
 vi.mock('../../../db/healthCheck.js', () => ({
@@ -19,15 +24,27 @@ vi.mock('../../../core/redisHealth.js', () => ({
   pingRedisUrl: pingRedisUrlMock,
 }));
 
+vi.mock('../../../core/redisClient.js', () => ({
+  getRedisClient: () => redisStoreMock,
+  closeRedisClient: vi.fn(),
+}));
+
 import setupHealthRouting from '../../../controllers/healthController.js';
+import { errorHandler } from '../../../middlewares/errorHandler.js';
 
 function createHealthTestApp() {
   const app = express();
   const router = Router();
   setupHealthRouting(router);
   app.use('/api/v1', router);
+  app.use(errorHandler);
   return app;
 }
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  redisStoreMock.incr.mockResolvedValue(1);
+});
 
 describe('healthController.setupRouting', () => {
   it('returns 200 ok with no-store headers when both PostgreSQL and Redis probes succeed', async () => {
@@ -67,5 +84,16 @@ describe('healthController.setupRouting', () => {
       postgres: ServiceHealthState.UP,
       redis: ServiceHealthState.DOWN,
     });
+  });
+
+  it('throttles health floods with 429 RATE_LIMIT_EXCEEDED without probing DB/Redis', async () => {
+    redisStoreMock.incr.mockResolvedValueOnce(61);
+
+    const response = await request(createHealthTestApp()).get('/api/v1/health');
+
+    expect(response.status).toBe(HttpStatus.TOO_MANY_REQUESTS);
+    expect(response.body.code).toBe(ErrorCode.RATE_LIMIT_EXCEEDED);
+    expect(checkPostgresHealthMock).not.toHaveBeenCalled();
+    expect(pingRedisUrlMock).not.toHaveBeenCalled();
   });
 });

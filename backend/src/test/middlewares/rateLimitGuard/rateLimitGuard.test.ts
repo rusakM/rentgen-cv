@@ -47,4 +47,20 @@ describe('rateLimitGuard middleware', () => {
     expect(checkLimit).toHaveBeenCalledWith('192.0.2.56');
     expect(multerSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('fails closed (500 INTERNAL_ERROR) when Redis throws an infrastructure error', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const checkLimit = vi.fn<RedisRateLimiter['checkLimit']>().mockRejectedValue(new Error('Redis ECONNREFUSED'));
+    const multerSpy = vi.fn(sendReached);
+
+    const app = express();
+    app.post('/analyze', createRateLimitGuard({ checkLimit, increment: vi.fn(), consumeLimit: vi.fn() }), multerSpy);
+    app.use(errorHandler);
+
+    const response = await request(app).post('/analyze');
+
+    expect(response.status).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+    expect(response.body.code).toBe(ErrorCode.INTERNAL_ERROR);
+    expect(multerSpy).not.toHaveBeenCalled();
+  });
 });

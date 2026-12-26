@@ -13,6 +13,15 @@ vi.mock('../../../core/redisHealth.js', () => ({
   pingRedisUrl: vi.fn().mockResolvedValue(true),
 }));
 
+vi.mock('../../../core/redisClient.js', () => ({
+  getRedisClient: () => ({
+    get: vi.fn().mockResolvedValue(null),
+    incr: vi.fn().mockResolvedValue(1),
+    expire: vi.fn().mockResolvedValue(1),
+  }),
+  closeRedisClient: vi.fn(),
+}));
+
 import { createApp } from '../../../app.js';
 
 describe('createApp', () => {

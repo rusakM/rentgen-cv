@@ -61,9 +61,19 @@ describe('StripePaymentService.processWebhook', () => {
     }
   });
 
-  it('acknowledges non-checkout or unpaid webhook events without marking DB as PAID', async () => {
-    const { service, repo } = createWebhookServiceDeps(vi.fn().mockReturnValue({ type: 'payment_intent.created' }));
-    await expect(service.processWebhook(Buffer.from('{}'), 'valid-sig')).resolves.toEqual({ received: true });
-    expect(repo.markPaidIdempotent).not.toHaveBeenCalled();
+  it('acknowledges non-checkout, unpaid, or non-UUID reportId events without querying DB', async () => {
+    const nonCheckout = createWebhookServiceDeps(vi.fn().mockReturnValue({ type: 'payment_intent.created' }));
+    await expect(nonCheckout.service.processWebhook(Buffer.from('{}'), 'valid-sig')).resolves.toEqual({ received: true });
+    expect(nonCheckout.repo.markPaidIdempotent).not.toHaveBeenCalled();
+
+    const invalidReportId = createWebhookServiceDeps(
+      vi.fn().mockReturnValue({
+        type: StripeWebhookEventType.CHECKOUT_SESSION_COMPLETED,
+        reportId: 'not-a-valid-uuid',
+        paymentStatus: StripePaymentStatus.PAID,
+      }),
+    );
+    await expect(invalidReportId.service.processWebhook(Buffer.from('{}'), 'valid-sig')).resolves.toEqual({ received: true });
+    expect(invalidReportId.repo.markPaidIdempotent).not.toHaveBeenCalled();
   });
 });
