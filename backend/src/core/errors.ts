@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@shared/types';
+import type { ErrorCode } from '@shared/enums';
 
 /** Domain error mapped by Express middleware to a structured `ApiErrorResponse`. */
 export class AppError extends Error {
@@ -6,12 +6,7 @@ export class AppError extends Error {
   readonly statusCode: number;
   readonly meta?: Record<string, unknown>;
 
-  constructor(
-    code: ErrorCode,
-    statusCode: number,
-    message: string,
-    meta?: Record<string, unknown>,
-  ) {
+  constructor(code: ErrorCode, statusCode: number, message: string, meta?: Record<string, unknown>) {
     super(message);
     this.name = 'AppError';
     this.code = code;

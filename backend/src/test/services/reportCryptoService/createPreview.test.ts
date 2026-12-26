@@ -1,3 +1,4 @@
+import { ReportLanguage, TargetMarket } from '@shared/enums';
 import type { FullAnalysisReport } from '@shared/types';
 import { describe, expect, it } from 'vitest';
 import { createPreview } from '../../../services/reportCryptoService.js';
@@ -7,17 +8,12 @@ describe('createPreview', () => {
     const fullReport: FullAnalysisReport = {
       reportId: '44444444-4444-4444-8444-444444444444',
       createdAt: '2026-12-24T20:10:00.000Z',
-      targetMarket: 'PL_EU',
-      language: 'PL',
+      targetMarket: TargetMarket.PL_EU,
+      language: ReportLanguage.PL,
       atsParsable: true,
       hasJobDescription: true,
       overallScore: 71,
-      categories: {
-        atsReadability: 84,
-        impactAndMetrics: 58,
-        keywordsMatch: 66,
-        structureAndFormatting: 76,
-      },
+      categories: { atsReadability: 84, impactAndMetrics: 58, keywordsMatch: 66, structureAndFormatting: 76 },
       summary: 'Czytelna struktura, słaba kwantyfikacja osiągnięć.',
       criticalIssues: ['Błąd 1', 'Błąd 2', 'Błąd 3', 'Błąd 4'],
       missingKeywords: ['Kubernetes', 'PostgreSQL', 'Redis'],
@@ -34,8 +30,8 @@ describe('createPreview', () => {
     expect(preview).toEqual({
       reportId: '44444444-4444-4444-8444-444444444444',
       createdAt: '2026-12-24T20:10:00.000Z',
-      targetMarket: 'PL_EU',
-      language: 'PL',
+      targetMarket: TargetMarket.PL_EU,
+      language: ReportLanguage.PL,
       atsParsable: true,
       hasJobDescription: true,
       overallScore: 71,

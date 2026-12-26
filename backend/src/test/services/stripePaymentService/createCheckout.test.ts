@@ -1,4 +1,6 @@
+import { ErrorCode, PaymentStatus } from '@shared/enums';
 import { describe, expect, it, vi } from 'vitest';
+import { HttpStatus } from '../../../core/enums.js';
 import type { StripeClientAdapter, StripePaymentServiceDeps } from '../../../models/payments.js';
 import type { PaymentSessionRecord, PaymentSessionRepository } from '../../../repositories/paymentSessionRepository.js';
 import { createStripePaymentService } from '../../../services/stripePaymentService.js';
@@ -6,7 +8,7 @@ import { createStripePaymentService } from '../../../services/stripePaymentServi
 function createSessionRecord(overrides: Partial<PaymentSessionRecord> = {}): PaymentSessionRecord {
   return {
     reportId: '11111111-1111-4111-8111-111111111111',
-    status: 'UNPAID',
+    status: PaymentStatus.UNPAID,
     stripeSessionId: null,
     pdfExportedCount: 0,
     emailSent: false,
@@ -16,11 +18,7 @@ function createSessionRecord(overrides: Partial<PaymentSessionRecord> = {}): Pay
   };
 }
 
-function createDeps(overrides: {
-  session?: PaymentSessionRecord | null;
-  stripeUrl?: string | null;
-  stripeThrows?: boolean;
-} = {}): {
+function createDeps(overrides: { session?: PaymentSessionRecord | null; stripeUrl?: string | null; stripeThrows?: boolean } = {}): {
   deps: StripePaymentServiceDeps;
   stripeClient: StripeClientAdapter;
   repo: PaymentSessionRepository;
@@ -42,57 +40,42 @@ function createDeps(overrides: {
   const repo: PaymentSessionRepository = {
     create: vi.fn(),
     findById: vi.fn().mockResolvedValue(sessionValue),
-    markPending: vi.fn().mockResolvedValue(createSessionRecord({ status: 'PENDING', stripeSessionId: 'cs_test_123' })),
+    markPending: vi.fn().mockResolvedValue(createSessionRecord({ status: PaymentStatus.PENDING, stripeSessionId: 'cs_test_123' })),
     markPaidIdempotent: vi.fn(),
     incrementPdfCount: vi.fn(),
     claimEmailSend: vi.fn(),
     rollbackEmailSend: vi.fn(),
   };
 
-  return {
-    stripeClient,
-    repo,
-    deps: {
-      stripeClient,
-      paymentSessionRepo: repo,
-      frontendUrl: 'https://rentgencv.pl/',
-    },
-  };
+  return { stripeClient, repo, deps: { stripeClient, paymentSessionRepo: repo, frontendUrl: 'https://rentgencv.pl/' } };
 }
 
 describe('StripePaymentService.createCheckout', () => {
   it('throws 404 REPORT_NOT_FOUND when the report session does not exist', async () => {
     const { deps, stripeClient } = createDeps({ session: null });
-    const service = createStripePaymentService(deps);
-
-    await expect(service.createCheckout('11111111-1111-4111-8111-111111111111')).rejects.toMatchObject({
-      code: 'REPORT_NOT_FOUND',
-      statusCode: 404,
+    await expect(createStripePaymentService(deps).createCheckout('11111111-1111-4111-8111-111111111111')).rejects.toMatchObject({
+      code: ErrorCode.REPORT_NOT_FOUND,
+      statusCode: HttpStatus.NOT_FOUND,
     });
     expect(stripeClient.createCheckoutSession).not.toHaveBeenCalled();
   });
 
   it('throws 409 ALREADY_PAID when the report is already paid', async () => {
-    const { deps, stripeClient } = createDeps({
-      session: createSessionRecord({ status: 'PAID', paidAt: new Date() }),
-    });
-    const service = createStripePaymentService(deps);
-
-    await expect(service.createCheckout('11111111-1111-4111-8111-111111111111')).rejects.toMatchObject({
-      code: 'ALREADY_PAID',
-      statusCode: 409,
+    const { deps, stripeClient } = createDeps({ session: createSessionRecord({ status: PaymentStatus.PAID, paidAt: new Date() }) });
+    await expect(createStripePaymentService(deps).createCheckout('11111111-1111-4111-8111-111111111111')).rejects.toMatchObject({
+      code: ErrorCode.ALREADY_PAID,
+      statusCode: HttpStatus.CONFLICT,
     });
     expect(stripeClient.createCheckoutSession).not.toHaveBeenCalled();
   });
 
   it('creates a Stripe checkout session for UNPAID or PENDING reports and marks PENDING in DB', async () => {
-    for (const status of ['UNPAID', 'PENDING'] as const) {
+    for (const status of [PaymentStatus.UNPAID, PaymentStatus.PENDING] as const) {
       const { deps, stripeClient, repo } = createDeps({
-        session: createSessionRecord({ status, stripeSessionId: status === 'PENDING' ? 'cs_old' : null }),
+        session: createSessionRecord({ status, stripeSessionId: status === PaymentStatus.PENDING ? 'cs_old' : null }),
       });
-      const service = createStripePaymentService(deps);
 
-      const result = await service.createCheckout('11111111-1111-4111-8111-111111111111');
+      const result = await createStripePaymentService(deps).createCheckout('11111111-1111-4111-8111-111111111111');
 
       expect(result).toEqual({ checkoutUrl: 'https://checkout.stripe.com/pay/cs_test_123' });
       expect(stripeClient.createCheckoutSession).toHaveBeenCalledWith({
@@ -100,28 +83,21 @@ describe('StripePaymentService.createCheckout', () => {
         successUrl: 'https://rentgencv.pl/report/11111111-1111-4111-8111-111111111111?payment=success',
         cancelUrl: 'https://rentgencv.pl/report/11111111-1111-4111-8111-111111111111?payment=cancelled',
       });
-      expect(repo.markPending).toHaveBeenCalledWith(
-        '11111111-1111-4111-8111-111111111111',
-        'cs_test_123',
-      );
+      expect(repo.markPending).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 'cs_test_123');
     }
   });
 
   it('maps Stripe failures or missing checkout URL to 502 STRIPE_ERROR', async () => {
     const failed = createDeps({ stripeThrows: true });
-    await expect(
-      createStripePaymentService(failed.deps).createCheckout('11111111-1111-4111-8111-111111111111'),
-    ).rejects.toMatchObject({
-      code: 'STRIPE_ERROR',
-      statusCode: 502,
+    await expect(createStripePaymentService(failed.deps).createCheckout('11111111-1111-4111-8111-111111111111')).rejects.toMatchObject({
+      code: ErrorCode.STRIPE_ERROR,
+      statusCode: HttpStatus.BAD_GATEWAY,
     });
 
     const missingUrl = createDeps({ stripeUrl: null });
-    await expect(
-      createStripePaymentService(missingUrl.deps).createCheckout('11111111-1111-4111-8111-111111111111'),
-    ).rejects.toMatchObject({
-      code: 'STRIPE_ERROR',
-      statusCode: 502,
+    await expect(createStripePaymentService(missingUrl.deps).createCheckout('11111111-1111-4111-8111-111111111111')).rejects.toMatchObject({
+      code: ErrorCode.STRIPE_ERROR,
+      statusCode: HttpStatus.BAD_GATEWAY,
     });
   });
 });

@@ -3,21 +3,18 @@ import { Redis as RedisEnv } from './env.js';
 
 let sharedRedisClient: IoRedis | null = null;
 
+function logRedisError(error: Error): void {
+  console.error(`Redis client error: ${error.message}`);
+}
+
 /** Creates a configured `ioredis` client with safe error logging to prevent unhandled crashes. */
 export function createRedisClient(redisUrl: string = RedisEnv.REDIS_URL): IoRedis {
   if (!redisUrl) {
     throw new Error('REDIS_URL environment variable is required');
   }
 
-  const client = new IoRedis(redisUrl, {
-    lazyConnect: true,
-    maxRetriesPerRequest: 2,
-  });
-
-  client.on('error', (error) => {
-    console.error(`Redis client error: ${error.message}`);
-  });
-
+  const client = new IoRedis(redisUrl, { lazyConnect: true, maxRetriesPerRequest: 2 });
+  client.on('error', logRedisError);
   return client;
 }
 

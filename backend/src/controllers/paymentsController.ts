@@ -1,45 +1,26 @@
-import type { CheckoutResponse } from '@shared/types';
+import type { CheckoutRequest, CheckoutResponse } from '@shared/types';
 import type { NextFunction, Request, Response, Router } from 'express';
-import { AppError } from '../core/errors.js';
-import type { PaymentsControllerDeps } from '../models/payments.js';
+import { HttpStatus } from '../core/enums.js';
+import { rateLimitCheckoutGuard } from '../middlewares/rateLimitGuard.js';
+import { requireJsonContentType } from '../middlewares/requireJsonContentType.js';
+import { noStoreHeaders } from '../middlewares/securityHeaders.js';
+import { validateCheckoutBody } from '../middlewares/validateBody.js';
 import { API_ROUTES } from '../routes.js';
-import { checkoutBodySchema } from '../schemas/paymentsSchema.js';
 import { getDefaultStripePaymentService } from '../services/stripePaymentService.js';
 
-/** Registers Stripe Checkout endpoints on the shared API router. */
-export default function setupRouting(
-  router: Router,
-  deps?: PaymentsControllerDeps,
-): void {
-  async function handleCreateCheckout(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void> {
-    const { error, value } = checkoutBodySchema.validate(req.body, {
-      abortEarly: true,
-      stripUnknown: true,
-    });
+/** Handles `POST /api/v1/payments/checkout` after rate limit and Joi body validation. */
+export async function handleCreateCheckout(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const { reportId } = req.body as CheckoutRequest;
 
-    if (error || !value) {
-      next(
-        new AppError(
-          'VALIDATION_ERROR',
-          400,
-          error?.details[0]?.message ?? 'Invalid checkout request',
-        ),
-      );
-      return;
-    }
-
-    try {
-      const paymentService = deps?.paymentService ?? getDefaultStripePaymentService();
-      const responsePayload: CheckoutResponse = await paymentService.createCheckout(value.reportId);
-      res.status(200).json(responsePayload);
-    } catch (err) {
-      next(err);
-    }
+  try {
+    const responsePayload: CheckoutResponse = await getDefaultStripePaymentService().createCheckout(reportId);
+    res.status(HttpStatus.OK).json(responsePayload);
+  } catch (err) {
+    next(err);
   }
+}
 
-  router.post(API_ROUTES.payments.checkout, handleCreateCheckout);
+/** Registers Stripe Checkout endpoints onto the shared API router. */
+export default function setupRouting(router: Router): void {
+  router.post(API_ROUTES.payments.checkout, noStoreHeaders, requireJsonContentType, rateLimitCheckoutGuard, validateCheckoutBody, handleCreateCheckout);
 }

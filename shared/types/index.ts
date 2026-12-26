@@ -1,39 +1,16 @@
 /**
- * Shared TypeScript contracts for RentgenCV (backend & frontend).
- * Pure type definitions only — no runtime code or external dependencies.
+ * Shared TypeScript DTO & payload contracts for RentgenCV (backend & frontend).
+ * Pure type definitions only — domain enums live in `@shared/enums`.
  */
-
-export type TargetMarket = 'PL_EU' | 'US_UK_GLOBAL';
-export type ReportLanguage = 'PL' | 'EN';
-export type AnalysisStep = 'VALIDATING' | 'EXTRACTING' | 'AI_ANALYZING' | 'FINALIZING';
-export type PaymentStatus = 'UNPAID' | 'PENDING' | 'PAID';
-
-export type AnalysisErrorCode =
-  | 'UNPARSABLE_PDF'
-  | 'CORRUPTED_OR_ENCRYPTED_PDF'
-  | 'CV_TOO_LONG'
-  | 'AI_PROVIDER_TIMEOUT'
-  | 'AI_ANALYSIS_FAILED';
-
-export type HttpErrorCode =
-  | 'VALIDATION_ERROR'
-  | 'INVALID_FILE_FORMAT'
-  | 'FILE_TOO_LARGE'
-  | 'TURNSTILE_FAILED'
-  | 'RATE_LIMIT_EXCEEDED'
-  | 'REPORT_NOT_FOUND'
-  | 'ALREADY_PAID'
-  | 'REPORT_NOT_PAID'
-  | 'INVALID_ENCRYPTED_PAYLOAD'
-  | 'DECRYPTION_FAILED'
-  | 'PDF_EXPORT_LIMIT_REACHED'
-  | 'EMAIL_ALREADY_SENT'
-  | 'EMAIL_DELIVERY_FAILED'
-  | 'STRIPE_ERROR'
-  | 'INVALID_WEBHOOK_SIGNATURE'
-  | 'INTERNAL_ERROR';
-
-export type ErrorCode = AnalysisErrorCode | HttpErrorCode;
+import type {
+  AnalysisErrorCode,
+  AnalysisStep,
+  ErrorCode,
+  HealthStatus,
+  ReportLanguage,
+  ServiceHealthState,
+  TargetMarket,
+} from '../enums/index.js';
 
 export interface ApiErrorResponse {
   code: ErrorCode;
@@ -157,7 +134,7 @@ export interface SendEmailResponse {
 }
 
 export interface HealthResponse {
-  status: 'ok' | 'degraded';
-  postgres: 'up' | 'down';
-  redis: 'up' | 'down';
+  status: HealthStatus;
+  postgres: ServiceHealthState;
+  redis: ServiceHealthState;
 }

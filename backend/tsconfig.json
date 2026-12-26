@@ -5,6 +5,7 @@
     "moduleResolution": "NodeNext",
     "noEmit": true,
     "paths": {
+      "@shared/enums": ["../shared/enums/index.ts"],
       "@shared/types": ["../shared/types/index.ts"],
       "@shared/*": ["../shared/*"]
     },

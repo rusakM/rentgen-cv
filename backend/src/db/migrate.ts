@@ -10,10 +10,7 @@ const DEFAULT_MIGRATIONS_DIR = path.resolve(__dirname, 'migrations');
  * Applies pending `.sql` migrations inside per-file transactions and records each
  * applied filename in `schema_migrations`.
  */
-export async function runMigrations(
-  executor: DbQueryExecutor,
-  migrationsDir: string = DEFAULT_MIGRATIONS_DIR,
-): Promise<string[]> {
+export async function runMigrations(executor: DbQueryExecutor, migrationsDir: string = DEFAULT_MIGRATIONS_DIR): Promise<string[]> {
   await executor.query(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
       filename VARCHAR(255) PRIMARY KEY,
@@ -21,13 +18,9 @@ export async function runMigrations(
     );
   `);
 
-  const appliedResult = await executor.query(
-    'SELECT filename FROM schema_migrations ORDER BY filename ASC;',
-  );
+  const appliedResult = await executor.query('SELECT filename FROM schema_migrations ORDER BY filename ASC;');
   const appliedFilenames = new Set(
-    appliedResult.rows
-      .map((row) => row.filename)
-      .filter((filename): filename is string => typeof filename === 'string'),
+    appliedResult.rows.map((row) => row.filename).filter((filename): filename is string => typeof filename === 'string'),
   );
 
   const entries = await readdir(migrationsDir, { withFileTypes: true });
@@ -67,26 +60,23 @@ async function runCli(): Promise<void> {
   }
 
   const pool = createPgPool();
-  // Acquire a dedicated client so BEGIN/COMMIT/ROLLBACK execute on a single connection.
   const client = await pool.connect();
 
   try {
     const applied = await runMigrations(client);
-    if (applied.length === 0) {
-      console.log('Database migrations are up to date.');
-    } else {
-      console.log(`Applied migrations: ${applied.join(', ')}`);
-    }
+    console.log(applied.length === 0 ? 'Database migrations are up to date.' : `Applied migrations: ${applied.join(', ')}`);
   } finally {
     client.release();
     await pool.end();
   }
 }
 
+function handleCliFailure(error: unknown): void {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`Migration failed: ${message}`);
+  process.exitCode = 1;
+}
+
 if (require.main === module) {
-  void runCli().catch((error: unknown) => {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`Migration failed: ${message}`);
-    process.exitCode = 1;
-  });
+  void runCli().catch(handleCliFailure);
 }

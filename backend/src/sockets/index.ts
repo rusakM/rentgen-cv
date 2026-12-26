@@ -14,10 +14,7 @@ function handleSocketConnection(socket: Socket): void {
 }
 
 /** Initializes the Socket.io server on the given HTTP server and wires domain handlers. */
-export function initSockets(
-  httpServer: http.Server,
-  options: SocketInitOptions = {},
-): SocketIOServer {
+export function initSockets(httpServer: http.Server, options: SocketInitOptions = {}): SocketIOServer {
   const io = new SocketIOServer(httpServer, {
     cors: createSocketCorsOptions(options.allowedOrigins ?? App.ALLOWED_ORIGINS),
   });

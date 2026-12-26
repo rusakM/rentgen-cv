@@ -13,10 +13,11 @@ export interface RedisRateLimiterOptions {
   whitelist?: readonly string[];
 }
 
-/** IP-based fixed-window rate limiter separating check from post-parse increment. */
+/** IP-based fixed-window rate limiter supporting split pre-upload check and atomic endpoint throttling. */
 export interface RedisRateLimiter {
   checkLimit(ip: string): Promise<void>;
   increment(ip: string): Promise<number>;
+  consumeLimit(ip: string): Promise<void>;
 }
 
 /** Injectable Fetch signature for Cloudflare Turnstile verification. */

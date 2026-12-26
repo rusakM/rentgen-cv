@@ -1,3 +1,4 @@
+import { ReportLanguage, TargetMarket } from '@shared/enums';
 import type { FullAnalysisReport } from '@shared/types';
 import { describe, expect, it } from 'vitest';
 import { createReportCryptoService } from '../../../services/reportCryptoService.js';
@@ -7,17 +8,12 @@ const TEST_KEY = '0123456789abcdef'.repeat(4);
 const sampleReport: FullAnalysisReport = {
   reportId: '11111111-1111-4111-8111-111111111111',
   createdAt: '2026-12-24T20:00:00.000Z',
-  targetMarket: 'PL_EU',
-  language: 'PL',
+  targetMarket: TargetMarket.PL_EU,
+  language: ReportLanguage.PL,
   atsParsable: true,
   hasJobDescription: true,
   overallScore: 74,
-  categories: {
-    atsReadability: 85,
-    impactAndMetrics: 62,
-    keywordsMatch: 70,
-    structureAndFormatting: 79,
-  },
+  categories: { atsReadability: 85, impactAndMetrics: 62, keywordsMatch: 70, structureAndFormatting: 79 },
   summary: 'Solidne doświadczenie, ale zbyt mało twardych metryk.',
   criticalIssues: ['Brak liczb przy projektach', 'Brak klauzuli RODO', 'Zbyt długie akapity'],
   missingKeywords: ['Docker', 'TypeScript'],

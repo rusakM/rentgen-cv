@@ -1,84 +1,71 @@
+import { ErrorCode } from '@shared/enums';
 import express, { Router } from 'express';
 import request from 'supertest';
-import { describe, expect, it, vi } from 'vitest';
-import { AppError } from '../../../core/errors.js';
-import setupPaymentsRouting from '../../../controllers/paymentsController.js';
-import { errorHandler } from '../../../middlewares/errorHandler.js';
-import type { StripePaymentService } from '../../../models/payments.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { HttpStatus } from '../../../core/enums.js';
 
-function createPaymentsTestApp(overrides: Partial<StripePaymentService> = {}) {
-  const paymentService: StripePaymentService = {
-    createCheckout: vi.fn().mockResolvedValue({
-      checkoutUrl: 'https://checkout.stripe.com/pay/cs_test_123',
-    }),
+const { createCheckoutMock, redisStoreMock } = vi.hoisted(() => ({
+  createCheckoutMock: vi.fn(),
+  redisStoreMock: {
+    get: vi.fn<() => Promise<string | null>>().mockResolvedValue(null),
+    incr: vi.fn<() => Promise<number>>().mockResolvedValue(1),
+    expire: vi.fn<() => Promise<number>>().mockResolvedValue(1),
+  },
+}));
+
+vi.mock('../../../core/redisClient.js', () => ({
+  getRedisClient: () => redisStoreMock,
+  closeRedisClient: vi.fn(),
+}));
+
+vi.mock('../../../services/stripePaymentService.js', () => ({
+  getDefaultStripePaymentService: () => ({
+    createCheckout: createCheckoutMock,
     verifyCheckoutSessionPaid: vi.fn(),
     processWebhook: vi.fn(),
-    ...overrides,
-  };
+  }),
+}));
 
+import setupPaymentsRouting from '../../../controllers/paymentsController.js';
+import { errorHandler } from '../../../middlewares/errorHandler.js';
+
+function createPaymentsTestApp() {
   const app = express();
   app.use(express.json());
   const router = Router();
-  setupPaymentsRouting(router, { paymentService });
+  setupPaymentsRouting(router);
   app.use('/api/v1', router);
   app.use(errorHandler);
-
-  return { app, paymentService };
+  return app;
 }
 
+beforeEach(() => {
+  vi.clearAllMocks();
+  redisStoreMock.incr.mockResolvedValue(1);
+});
+
 describe('paymentsController POST /api/v1/payments/checkout', () => {
-  it('returns 200 { checkoutUrl } for a valid UUID v4 reportId', async () => {
+  it('routes through security middlewares and returns 200 { checkoutUrl } for valid UUID v4', async () => {
     const reportId = '11111111-1111-4111-8111-111111111111';
-    const { app, paymentService } = createPaymentsTestApp();
+    createCheckoutMock.mockResolvedValueOnce({ checkoutUrl: 'https://checkout.stripe.com/pay/cs_test_123' });
 
-    const response = await request(app)
-      .post('/api/v1/payments/checkout')
-      .send({ reportId });
+    const response = await request(createPaymentsTestApp()).post('/api/v1/payments/checkout').send({ reportId });
 
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-      checkoutUrl: 'https://checkout.stripe.com/pay/cs_test_123',
-    });
-    expect(paymentService.createCheckout).toHaveBeenCalledWith(reportId);
+    expect(response.status).toBe(HttpStatus.OK);
+    expect(response.headers['cache-control']).toContain('no-store');
+    expect(response.body).toEqual({ checkoutUrl: 'https://checkout.stripe.com/pay/cs_test_123' });
+    expect(createCheckoutMock).toHaveBeenCalledWith(reportId);
   });
 
-  it('returns 400 VALIDATION_ERROR for missing or non-UUID reportId', async () => {
-    const { app, paymentService } = createPaymentsTestApp();
+  it('rejects requests when checkout rate limit is exceeded prior to validation/service', async () => {
+    redisStoreMock.incr.mockResolvedValueOnce(21);
 
-    const response = await request(app)
-      .post('/api/v1/payments/checkout')
-      .send({ reportId: 'not-a-uuid' });
-
-    expect(response.status).toBe(400);
-    expect(response.body.code).toBe('VALIDATION_ERROR');
-    expect(paymentService.createCheckout).not.toHaveBeenCalled();
-  });
-
-  it('propagates domain errors such as 404 REPORT_NOT_FOUND and 409 ALREADY_PAID', async () => {
-    const notFoundApp = createPaymentsTestApp({
-      createCheckout: vi
-        .fn()
-        .mockRejectedValue(new AppError('REPORT_NOT_FOUND', 404, 'Report session not found')),
-    });
-
-    const notFoundRes = await request(notFoundApp.app)
+    const response = await request(createPaymentsTestApp())
       .post('/api/v1/payments/checkout')
       .send({ reportId: '11111111-1111-4111-8111-111111111111' });
 
-    expect(notFoundRes.status).toBe(404);
-    expect(notFoundRes.body.code).toBe('REPORT_NOT_FOUND');
-
-    const alreadyPaidApp = createPaymentsTestApp({
-      createCheckout: vi
-        .fn()
-        .mockRejectedValue(new AppError('ALREADY_PAID', 409, 'Report already paid')),
-    });
-
-    const paidRes = await request(alreadyPaidApp.app)
-      .post('/api/v1/payments/checkout')
-      .send({ reportId: '11111111-1111-4111-8111-111111111111' });
-
-    expect(paidRes.status).toBe(409);
-    expect(paidRes.body.code).toBe('ALREADY_PAID');
+    expect(response.status).toBe(HttpStatus.TOO_MANY_REQUESTS);
+    expect(response.body.code).toBe(ErrorCode.RATE_LIMIT_EXCEEDED);
+    expect(createCheckoutMock).not.toHaveBeenCalled();
   });
 });

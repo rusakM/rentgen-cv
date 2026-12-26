@@ -1,4 +1,4 @@
-import type { ReportLanguage } from '@shared/types';
+import type { ReportLanguage } from '@shared/enums';
 
 /** Localized headings and labels embedded inside generated ATS PDF reports. */
 export interface PdfReportLabels {
@@ -31,6 +31,12 @@ export interface EmailReportTemplates {
   intro: string;
   scoreLine: string;
   footer: string;
+}
+
+/** Canonical per-language translation bundle matching Tolgee `{pl,en}.json` exports. */
+export interface LanguageTranslationBundle {
+  pdf: PdfReportLabels;
+  email: EmailReportTemplates;
 }
 
 /** Optional configuration for `createTranslationService`. */

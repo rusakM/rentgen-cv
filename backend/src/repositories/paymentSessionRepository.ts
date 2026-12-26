@@ -1,5 +1,8 @@
-import type { PaymentStatus } from '@shared/types';
+import { PaymentStatus } from '@shared/enums';
+import { ClaimEmailSendResult } from '../core/enums.js';
 import type { DbQueryExecutor, DbRow } from '../db/types.js';
+
+export { ClaimEmailSendResult };
 
 /** Anonymous payment/unlock lifecycle state persisted without any PII. */
 export interface PaymentSessionRecord {
@@ -12,9 +15,6 @@ export interface PaymentSessionRecord {
   paidAt: Date | null;
 }
 
-/** Result of atomically claiming the single allowed post-payment email send. */
-export type ClaimEmailSendResult = 'CLAIMED' | 'NOT_FOUND' | 'NOT_PAID' | 'ALREADY_SENT';
-
 /** Data access contract for `payment_sessions` lifecycle operations. */
 export interface PaymentSessionRepository {
   create(reportId: string): Promise<PaymentSessionRecord>;
@@ -26,13 +26,11 @@ export interface PaymentSessionRepository {
   rollbackEmailSend(reportId: string): Promise<void>;
 }
 
-const SESSION_COLUMNS =
-  'report_id, status, stripe_session_id, pdf_exported_count, email_sent, created_at, paid_at';
-
+const SESSION_COLUMNS = 'report_id, status, stripe_session_id, pdf_exported_count, email_sent, created_at, paid_at';
 export const DEFAULT_MAX_PDF_EXPORTS = 10;
 
 function isPaymentStatus(value: unknown): value is PaymentStatus {
-  return value === 'UNPAID' || value === 'PENDING' || value === 'PAID';
+  return Object.values(PaymentStatus).includes(value as PaymentStatus);
 }
 
 function toDate(value: unknown, fieldName: string): Date {
@@ -82,119 +80,79 @@ function mapOptionalRow(rows: readonly DbRow[]): PaymentSessionRecord | null {
   return firstRow ? mapRow(firstRow) : null;
 }
 
+async function createSession(db: DbQueryExecutor, reportId: string): Promise<PaymentSessionRecord> {
+  const result = await db.query(`INSERT INTO payment_sessions (report_id) VALUES ($1) RETURNING ${SESSION_COLUMNS}`, [reportId]);
+  const created = mapOptionalRow(result.rows);
+  if (!created) {
+    throw new Error('Failed to create payment session');
+  }
+  return created;
+}
+
+async function findSessionById(db: DbQueryExecutor, reportId: string): Promise<PaymentSessionRecord | null> {
+  const result = await db.query(`SELECT ${SESSION_COLUMNS} FROM payment_sessions WHERE report_id = $1`, [reportId]);
+  return mapOptionalRow(result.rows);
+}
+
+async function markSessionPending(db: DbQueryExecutor, reportId: string, stripeSessionId: string): Promise<PaymentSessionRecord | null> {
+  const result = await db.query(
+    `UPDATE payment_sessions SET status = '${PaymentStatus.PENDING}', stripe_session_id = $2 WHERE report_id = $1 AND status IN ('${PaymentStatus.UNPAID}', '${PaymentStatus.PENDING}') RETURNING ${SESSION_COLUMNS}`,
+    [reportId, stripeSessionId],
+  );
+  return mapOptionalRow(result.rows);
+}
+
+async function markSessionPaidIdempotent(db: DbQueryExecutor, reportId: string): Promise<PaymentSessionRecord | null> {
+  const result = await db.query(
+    `UPDATE payment_sessions SET status = '${PaymentStatus.PAID}', paid_at = COALESCE(paid_at, NOW()) WHERE report_id = $1 RETURNING ${SESSION_COLUMNS}`,
+    [reportId],
+  );
+  return mapOptionalRow(result.rows);
+}
+
+async function incrementSessionPdfCount(db: DbQueryExecutor, reportId: string, maxExports: number): Promise<boolean> {
+  if (!Number.isInteger(maxExports) || maxExports <= 0) {
+    return false;
+  }
+
+  const result = await db.query(
+    `UPDATE payment_sessions SET pdf_exported_count = pdf_exported_count + 1 WHERE report_id = $1 AND status = '${PaymentStatus.PAID}' AND pdf_exported_count < $2 RETURNING pdf_exported_count`,
+    [reportId, maxExports],
+  );
+  return result.rows.length > 0;
+}
+
+async function claimSessionEmailSend(db: DbQueryExecutor, reportId: string): Promise<ClaimEmailSendResult> {
+  const claimed = await db.query(
+    `UPDATE payment_sessions SET email_sent = TRUE WHERE report_id = $1 AND status = '${PaymentStatus.PAID}' AND email_sent = FALSE RETURNING report_id`,
+    [reportId],
+  );
+  if (claimed.rows.length > 0) {
+    return ClaimEmailSendResult.CLAIMED;
+  }
+
+  const existing = await db.query('SELECT status FROM payment_sessions WHERE report_id = $1', [reportId]);
+  const row = existing.rows[0];
+  if (!row) {
+    return ClaimEmailSendResult.NOT_FOUND;
+  }
+
+  return row.status !== PaymentStatus.PAID ? ClaimEmailSendResult.NOT_PAID : ClaimEmailSendResult.ALREADY_SENT;
+}
+
+async function rollbackSessionEmailSend(db: DbQueryExecutor, reportId: string): Promise<void> {
+  await db.query('UPDATE payment_sessions SET email_sent = FALSE WHERE report_id = $1 AND email_sent = TRUE', [reportId]);
+}
+
 /** Creates a PostgreSQL-backed `PaymentSessionRepository` using the supplied query executor. */
 export function createPaymentSessionRepository(db: DbQueryExecutor): PaymentSessionRepository {
   return {
-    async create(reportId: string): Promise<PaymentSessionRecord> {
-      const result = await db.query(
-        `INSERT INTO payment_sessions (report_id)
-         VALUES ($1)
-         RETURNING ${SESSION_COLUMNS}`,
-        [reportId],
-      );
-
-      const created = mapOptionalRow(result.rows);
-      if (!created) {
-        throw new Error('Failed to create payment session');
-      }
-
-      return created;
-    },
-
-    async findById(reportId: string): Promise<PaymentSessionRecord | null> {
-      const result = await db.query(
-        `SELECT ${SESSION_COLUMNS}
-         FROM payment_sessions
-         WHERE report_id = $1`,
-        [reportId],
-      );
-
-      return mapOptionalRow(result.rows);
-    },
-
-    async markPending(reportId: string, stripeSessionId: string): Promise<PaymentSessionRecord | null> {
-      // Allow creating/updating a Checkout session only before payment completes.
-      const result = await db.query(
-        `UPDATE payment_sessions
-         SET status = 'PENDING', stripe_session_id = $2
-         WHERE report_id = $1 AND status IN ('UNPAID', 'PENDING')
-         RETURNING ${SESSION_COLUMNS}`,
-        [reportId, stripeSessionId],
-      );
-
-      return mapOptionalRow(result.rows);
-    },
-
-    async markPaidIdempotent(reportId: string): Promise<PaymentSessionRecord | null> {
-      const result = await db.query(
-        `UPDATE payment_sessions
-         SET status = 'PAID', paid_at = COALESCE(paid_at, NOW())
-         WHERE report_id = $1
-         RETURNING ${SESSION_COLUMNS}`,
-        [reportId],
-      );
-
-      return mapOptionalRow(result.rows);
-    },
-
-    async incrementPdfCount(
-      reportId: string,
-      maxExports: number = DEFAULT_MAX_PDF_EXPORTS,
-    ): Promise<boolean> {
-      if (!Number.isInteger(maxExports) || maxExports <= 0) {
-        return false;
-      }
-
-      const result = await db.query(
-        `UPDATE payment_sessions
-         SET pdf_exported_count = pdf_exported_count + 1
-         WHERE report_id = $1 AND status = 'PAID' AND pdf_exported_count < $2
-         RETURNING pdf_exported_count`,
-        [reportId, maxExports],
-      );
-
-      return result.rows.length > 0;
-    },
-
-    async claimEmailSend(reportId: string): Promise<ClaimEmailSendResult> {
-      const claimed = await db.query(
-        `UPDATE payment_sessions
-         SET email_sent = TRUE
-         WHERE report_id = $1 AND status = 'PAID' AND email_sent = FALSE
-         RETURNING report_id`,
-        [reportId],
-      );
-
-      if (claimed.rows.length > 0) {
-        return 'CLAIMED';
-      }
-
-      const existing = await db.query(
-        `SELECT status
-         FROM payment_sessions
-         WHERE report_id = $1`,
-        [reportId],
-      );
-
-      const row = existing.rows[0];
-      if (!row) {
-        return 'NOT_FOUND';
-      }
-
-      if (row.status !== 'PAID') {
-        return 'NOT_PAID';
-      }
-
-      return 'ALREADY_SENT';
-    },
-
-    async rollbackEmailSend(reportId: string): Promise<void> {
-      await db.query(
-        `UPDATE payment_sessions
-         SET email_sent = FALSE
-         WHERE report_id = $1 AND email_sent = TRUE`,
-        [reportId],
-      );
-    },
+    create: (reportId: string): Promise<PaymentSessionRecord> => createSession(db, reportId),
+    findById: (reportId: string): Promise<PaymentSessionRecord | null> => findSessionById(db, reportId),
+    markPending: (reportId: string, stripeSessionId: string): Promise<PaymentSessionRecord | null> => markSessionPending(db, reportId, stripeSessionId),
+    markPaidIdempotent: (reportId: string): Promise<PaymentSessionRecord | null> => markSessionPaidIdempotent(db, reportId),
+    incrementPdfCount: (reportId: string, maxExports: number = DEFAULT_MAX_PDF_EXPORTS): Promise<boolean> => incrementSessionPdfCount(db, reportId, maxExports),
+    claimEmailSend: (reportId: string): Promise<ClaimEmailSendResult> => claimSessionEmailSend(db, reportId),
+    rollbackEmailSend: (reportId: string): Promise<void> => rollbackSessionEmailSend(db, reportId),
   };
 }

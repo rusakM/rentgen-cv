@@ -1,3 +1,4 @@
+import { PaymentStatus } from '@shared/enums';
 import { describe, expect, it, vi } from 'vitest';
 import type { DbQueryExecutor } from '../../../db/types.js';
 import { createPaymentSessionRepository } from '../../../repositories/paymentSessionRepository.js';
@@ -9,7 +10,7 @@ describe('PaymentSessionRepository.create', () => {
       rows: [
         {
           report_id: '11111111-1111-4111-8111-111111111111',
-          status: 'UNPAID',
+          status: PaymentStatus.UNPAID,
           stripe_session_id: null,
           pdf_exported_count: 0,
           email_sent: false,
@@ -20,8 +21,7 @@ describe('PaymentSessionRepository.create', () => {
       rowCount: 1,
     });
 
-    const repo = createPaymentSessionRepository({ query });
-    const session = await repo.create('11111111-1111-4111-8111-111111111111');
+    const session = await createPaymentSessionRepository({ query }).create('11111111-1111-4111-8111-111111111111');
 
     expect(query).toHaveBeenCalledTimes(1);
     const [sql, params] = query.mock.calls[0] ?? [];
@@ -30,7 +30,7 @@ describe('PaymentSessionRepository.create', () => {
     expect(params).toEqual(['11111111-1111-4111-8111-111111111111']);
     expect(session).toEqual({
       reportId: '11111111-1111-4111-8111-111111111111',
-      status: 'UNPAID',
+      status: PaymentStatus.UNPAID,
       stripeSessionId: null,
       pdfExportedCount: 0,
       emailSent: false,
@@ -40,15 +40,7 @@ describe('PaymentSessionRepository.create', () => {
   });
 
   it('throws when the database returns no row after insert', async () => {
-    const query = vi.fn<DbQueryExecutor['query']>().mockResolvedValue({
-      rows: [],
-      rowCount: 0,
-    });
-
-    const repo = createPaymentSessionRepository({ query });
-
-    await expect(repo.create('11111111-1111-4111-8111-111111111111')).rejects.toThrow(
-      'Failed to create payment session',
-    );
+    const query = vi.fn<DbQueryExecutor['query']>().mockResolvedValue({ rows: [], rowCount: 0 });
+    await expect(createPaymentSessionRepository({ query }).create('11111111-1111-4111-8111-111111111111')).rejects.toThrow('Failed to create payment session');
   });
 });

@@ -1,9 +1,6 @@
 import type { Schema } from '@google/genai';
-import type {
-  GeminiAnalysisOutput,
-  ReportLanguage,
-  TargetMarket,
-} from '@shared/types';
+import type { ReportLanguage, TargetMarket } from '@shared/enums';
+import type { GeminiAnalysisOutput } from '@shared/types';
 
 /** Input payload passed to `GeminiAnalyzerService.analyze`. */
 export interface AnalyzeCvInput {

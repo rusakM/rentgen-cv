@@ -1,3 +1,4 @@
+import { PaymentStatus } from '@shared/enums';
 import { describe, expect, it, vi } from 'vitest';
 import type { DbQueryExecutor } from '../../../db/types.js';
 import { createPaymentSessionRepository } from '../../../repositories/paymentSessionRepository.js';
@@ -9,7 +10,7 @@ describe('PaymentSessionRepository.markPending', () => {
       rows: [
         {
           report_id: '33333333-3333-4333-8333-333333333333',
-          status: 'PENDING',
+          status: PaymentStatus.PENDING,
           stripe_session_id: 'cs_test_pending',
           pdf_exported_count: 0,
           email_sent: false,
@@ -20,8 +21,7 @@ describe('PaymentSessionRepository.markPending', () => {
       rowCount: 1,
     });
 
-    const repo = createPaymentSessionRepository({ query });
-    const session = await repo.markPending('33333333-3333-4333-8333-333333333333', 'cs_test_pending');
+    const session = await createPaymentSessionRepository({ query }).markPending('33333333-3333-4333-8333-333333333333', 'cs_test_pending');
 
     expect(query).toHaveBeenCalledTimes(1);
     const [sql, params] = query.mock.calls[0] ?? [];
@@ -29,19 +29,12 @@ describe('PaymentSessionRepository.markPending', () => {
     expect(sql).toMatch(/SET status = 'PENDING',\s*stripe_session_id = \$2/i);
     expect(sql).toMatch(/status IN \('UNPAID', 'PENDING'\)/i);
     expect(params).toEqual(['33333333-3333-4333-8333-333333333333', 'cs_test_pending']);
-    expect(session?.status).toBe('PENDING');
+    expect(session?.status).toBe(PaymentStatus.PENDING);
     expect(session?.stripeSessionId).toBe('cs_test_pending');
   });
 
   it('returns null when the session is missing or already PAID', async () => {
-    const query = vi.fn<DbQueryExecutor['query']>().mockResolvedValue({
-      rows: [],
-      rowCount: 0,
-    });
-
-    const repo = createPaymentSessionRepository({ query });
-    const session = await repo.markPending('33333333-3333-4333-8333-333333333333', 'cs_test_pending');
-
-    expect(session).toBeNull();
+    const query = vi.fn<DbQueryExecutor['query']>().mockResolvedValue({ rows: [], rowCount: 0 });
+    expect(await createPaymentSessionRepository({ query }).markPending('33333333-3333-4333-8333-333333333333', 'cs_test_pending')).toBeNull();
   });
 });

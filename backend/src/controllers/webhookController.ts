@@ -1,36 +1,29 @@
 import express, { type NextFunction, type Request, type Response, type Router } from 'express';
-import type { WebhookControllerDeps } from '../models/payments.js';
+import { HttpStatus, SecurityHeader } from '../core/enums.js';
+import { noStoreHeaders } from '../middlewares/securityHeaders.js';
 import { API_ROUTES } from '../routes.js';
 import { getDefaultStripePaymentService } from '../services/stripePaymentService.js';
 
-const STRIPE_SIGNATURE_HEADER = 'stripe-signature';
 const rawJsonMiddleware = express.raw({ type: 'application/json' });
 
 function rawStripeBody(req: Request, res: Response, next: NextFunction): void {
   rawJsonMiddleware(req, res, next);
 }
 
-/** Registers raw-body webhook endpoints mounted prior to `express.json()`. */
-export default function setupRouting(
-  router: Router,
-  deps?: WebhookControllerDeps,
-): void {
-  async function handleStripeWebhook(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void> {
-    const signature = req.header(STRIPE_SIGNATURE_HEADER) ?? '';
-    const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+/** Handles `POST /api/v1/payments/webhook` using untouched raw JSON buffer and Stripe HMAC signature. */
+export async function handleStripeWebhook(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const signature = req.header(SecurityHeader.STRIPE_SIGNATURE) ?? '';
+  const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
 
-    try {
-      const paymentService = deps?.paymentService ?? getDefaultStripePaymentService();
-      const result = await paymentService.processWebhook(rawBody, signature);
-      res.status(200).json(result);
-    } catch (error) {
-      next(error);
-    }
+  try {
+    const result = await getDefaultStripePaymentService().processWebhook(rawBody, signature);
+    res.status(HttpStatus.OK).json(result);
+  } catch (error) {
+    next(error);
   }
+}
 
-  router.post(API_ROUTES.payments.webhook, rawStripeBody, handleStripeWebhook);
+/** Registers raw-body webhook endpoints onto the dedicated pre-JSON router. */
+export default function setupRouting(router: Router): void {
+  router.post(API_ROUTES.payments.webhook, noStoreHeaders, rawStripeBody, handleStripeWebhook);
 }

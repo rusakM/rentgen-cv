@@ -1,107 +1,54 @@
-import type {
-  SendEmailRequest,
-  SendEmailResponse,
-  UnlockReportRequest,
-  UnlockReportResponse,
-} from '@shared/types';
+import type { ExportPdfRequest, SendEmailRequest, SendEmailResponse, UnlockReportRequest, UnlockReportResponse } from '@shared/types';
 import type { NextFunction, Request, Response, Router } from 'express';
-import type Joi from 'joi';
-import { AppError } from '../core/errors.js';
-import type { ReportsControllerDeps } from '../models/reports.js';
+import { HttpStatus } from '../core/enums.js';
+import { rateLimitEmailGuard, rateLimitPdfExportGuard, rateLimitReportsGuard } from '../middlewares/rateLimitGuard.js';
+import { requireJsonContentType } from '../middlewares/requireJsonContentType.js';
+import { noStoreHeaders } from '../middlewares/securityHeaders.js';
+import { validateReportAccessBody, validateSendEmailBody } from '../middlewares/validateBody.js';
 import { API_ROUTES } from '../routes.js';
-import { reportAccessSchema, sendEmailSchema } from '../schemas/reportsSchema.js';
 import { getDefaultReportAccessService } from '../services/reportAccessService.js';
 
-function validateBody<T>(
-  schema: Joi.ObjectSchema<T>,
-  body: unknown,
-  next: NextFunction,
-): T | null {
-  const { error, value } = schema.validate(body, {
-    abortEarly: true,
-    stripUnknown: true,
-  });
+/** Handles `POST /api/v1/reports/unlock` returning the decrypted `FullAnalysisReport` once paid. */
+export async function handleUnlockReport(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const payload = req.body as UnlockReportRequest;
 
-  if (error || !value) {
-    next(
-      new AppError(
-        'VALIDATION_ERROR',
-        400,
-        error?.details[0]?.message ?? 'Invalid request payload',
-      ),
-    );
-    return null;
+  try {
+    const responsePayload: UnlockReportResponse = await getDefaultReportAccessService().unlockReport(payload);
+    res.status(HttpStatus.OK).json(responsePayload);
+  } catch (err) {
+    next(err);
   }
-
-  return value;
 }
 
-/** Registers report unlock, PDF export, and delivery endpoints on the shared API router. */
-export default function setupRouting(
-  router: Router,
-  deps?: ReportsControllerDeps,
-): void {
-  async function handleUnlockReport(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void> {
-    const payload = validateBody<UnlockReportRequest>(reportAccessSchema, req.body, next);
-    if (!payload) {
-      return;
-    }
+/** Handles `POST /api/v1/reports/export-pdf` returning generated binary PDF buffer in RAM. */
+export async function handleExportPdf(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const payload = req.body as ExportPdfRequest;
 
-    try {
-      const accessService = deps?.reportAccessService ?? getDefaultReportAccessService();
-      const responsePayload: UnlockReportResponse = await accessService.unlockReport(payload);
-      res.status(200).json(responsePayload);
-    } catch (err) {
-      next(err);
-    }
+  try {
+    const { buffer, filename } = await getDefaultReportAccessService().exportPdf(payload);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.status(HttpStatus.OK).send(buffer);
+  } catch (err) {
+    next(err);
   }
+}
 
-  async function handleExportPdf(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void> {
-    const payload = validateBody<UnlockReportRequest>(reportAccessSchema, req.body, next);
-    if (!payload) {
-      return;
-    }
+/** Handles `POST /api/v1/reports/send-email` sending the report PDF once via Brevo SMTP. */
+export async function handleSendEmail(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const payload = req.body as SendEmailRequest;
 
-    try {
-      const accessService = deps?.reportAccessService ?? getDefaultReportAccessService();
-      const { buffer, filename } = await accessService.exportPdf(payload);
-
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      res.status(200).send(buffer);
-    } catch (err) {
-      next(err);
-    }
+  try {
+    const responsePayload: SendEmailResponse = await getDefaultReportAccessService().sendEmail(payload);
+    res.status(HttpStatus.OK).json(responsePayload);
+  } catch (err) {
+    next(err);
   }
+}
 
-  async function handleSendEmail(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void> {
-    const payload = validateBody<SendEmailRequest>(sendEmailSchema, req.body, next);
-    if (!payload) {
-      return;
-    }
-
-    try {
-      const accessService = deps?.reportAccessService ?? getDefaultReportAccessService();
-      const responsePayload: SendEmailResponse = await accessService.sendEmail(payload);
-      res.status(200).json(responsePayload);
-    } catch (err) {
-      next(err);
-    }
-  }
-
-  router.post(API_ROUTES.reports.unlock, handleUnlockReport);
-  router.post(API_ROUTES.reports.exportPdf, handleExportPdf);
-  router.post(API_ROUTES.reports.sendEmail, handleSendEmail);
+/** Registers report unlock, PDF export, and email delivery endpoints onto the shared API router. */
+export default function setupRouting(router: Router): void {
+  router.post(API_ROUTES.reports.unlock, noStoreHeaders, requireJsonContentType, rateLimitReportsGuard, validateReportAccessBody, handleUnlockReport);
+  router.post(API_ROUTES.reports.exportPdf, noStoreHeaders, requireJsonContentType, rateLimitPdfExportGuard, validateReportAccessBody, handleExportPdf);
+  router.post(API_ROUTES.reports.sendEmail, noStoreHeaders, requireJsonContentType, rateLimitEmailGuard, validateSendEmailBody, handleSendEmail);
 }

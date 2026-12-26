@@ -42,13 +42,3 @@ export interface StripePaymentServiceDeps {
   paymentSessionRepo: PaymentSessionRepository;
   frontendUrl?: string;
 }
-
-/** Optional overrides for `paymentsController.setupRouting`. */
-export interface PaymentsControllerDeps {
-  paymentService: StripePaymentService;
-}
-
-/** Optional overrides for `webhookController.setupRouting`. */
-export interface WebhookControllerDeps {
-  paymentService: StripePaymentService;
-}

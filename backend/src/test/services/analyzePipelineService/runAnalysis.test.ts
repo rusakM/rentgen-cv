@@ -1,10 +1,7 @@
-import type {
-  AnalysisCompletedEvent,
-  AnalysisErrorEvent,
-  AnalysisProgressEvent,
-  GeminiAnalysisOutput,
-} from '@shared/types';
+import { AnalysisStep, ErrorCode, PaymentStatus, ReportLanguage, TargetMarket } from '@shared/enums';
+import type { AnalysisCompletedEvent, AnalysisErrorEvent, AnalysisProgressEvent, GeminiAnalysisOutput } from '@shared/types';
 import { describe, expect, it, vi } from 'vitest';
+import { HttpStatus } from '../../../core/enums.js';
 import { AppError } from '../../../core/errors.js';
 import type { AnalyzePipelineDeps } from '../../../models/analysis.js';
 import { createAnalyzePipelineService } from '../../../services/analyzePipelineService.js';
@@ -12,32 +9,18 @@ import { createAnalyzePipelineService } from '../../../services/analyzePipelineS
 function createSampleAiOutput(): GeminiAnalysisOutput {
   return {
     overallScore: 79,
-    categories: {
-      atsReadability: 88,
-      impactAndMetrics: 70,
-      keywordsMatch: 75,
-      structureAndFormatting: 82,
-    },
+    categories: { atsReadability: 88, impactAndMetrics: 70, keywordsMatch: 75, structureAndFormatting: 82 },
     summary: 'Mocny profil techniczny, warto dopisać liczby w dwóch projektach.',
     criticalIssues: ['Brak metryk w roli 2023', 'Brak klauzuli RODO', 'Zbyt długi wstęp'],
     missingKeywords: ['Kubernetes'],
     bulletRewrites: [
-      {
-        original: 'Tworzyłem mikroserwisy.',
-        improved: 'Zbudowałem 4 mikroserwisy w Node.js obsługujące [X] req/min.',
-        reason: 'Dodaje skalę.',
-      },
+      { original: 'Tworzyłem mikroserwisy.', improved: 'Zbudowałem 4 mikroserwisy w Node.js obsługujące [X] req/min.', reason: 'Dodaje skalę.' },
     ],
     actionPlan: ['Dodaj liczby', 'Dopisz RODO'],
   };
 }
 
-function createMockDeps(): {
-  deps: AnalyzePipelineDeps;
-  progressEvents: AnalysisProgressEvent[];
-  completedEvents: AnalysisCompletedEvent[];
-  errorEvents: AnalysisErrorEvent[];
-} {
+function createMockDeps() {
   const progressEvents: AnalysisProgressEvent[] = [];
   const completedEvents: AnalysisCompletedEvent[] = [];
   const errorEvents: AnalysisErrorEvent[] = [];
@@ -51,17 +34,12 @@ function createMockDeps(): {
         wordCount: 22,
       }),
     },
-    rateLimiter: {
-      checkLimit: vi.fn(),
-      increment: vi.fn().mockResolvedValue(1),
-    },
-    geminiAnalyzer: {
-      analyze: vi.fn().mockResolvedValue(createSampleAiOutput()),
-    },
+    rateLimiter: { checkLimit: vi.fn(), increment: vi.fn().mockResolvedValue(1), consumeLimit: vi.fn() },
+    geminiAnalyzer: { analyze: vi.fn().mockResolvedValue(createSampleAiOutput()) },
     paymentSessionRepo: {
       create: vi.fn().mockResolvedValue({
         reportId: '11111111-1111-4111-8111-111111111111',
-        status: 'UNPAID',
+        status: PaymentStatus.UNPAID,
         stripeSessionId: null,
         pdfExportedCount: 0,
         emailSent: false,
@@ -75,21 +53,12 @@ function createMockDeps(): {
       claimEmailSend: vi.fn(),
       rollbackEmailSend: vi.fn(),
     },
-    reportCrypto: {
-      encrypt: vi.fn().mockReturnValue('iv.tag.cipher'),
-      decrypt: vi.fn(),
-    },
+    reportCrypto: { encrypt: vi.fn().mockReturnValue('iv.tag.cipher'), decrypt: vi.fn() },
     emitter: {
       joinRoom: vi.fn(),
-      emitProgress: vi.fn((ev) => {
-        progressEvents.push(ev);
-      }),
-      emitCompleted: vi.fn((ev) => {
-        completedEvents.push(ev);
-      }),
-      emitError: vi.fn((ev) => {
-        errorEvents.push(ev);
-      }),
+      emitProgress: vi.fn((ev) => progressEvents.push(ev)),
+      emitCompleted: vi.fn((ev) => completedEvents.push(ev)),
+      emitError: vi.fn((ev) => errorEvents.push(ev)),
     },
     now: () => new Date('2026-12-25T20:00:00.000Z'),
   };
@@ -106,21 +75,19 @@ describe('AnalyzePipelineService.runAnalysis', () => {
       reportId: '11111111-1111-4111-8111-111111111111',
       clientIp: '203.0.113.5',
       pdfBuffer: Buffer.from('%PDF-1.7\nsample'),
-      targetMarket: 'PL_EU',
-      language: 'PL',
+      targetMarket: TargetMarket.PL_EU,
+      language: ReportLanguage.PL,
       jobDescription: 'Senior Node.js Engineer',
     });
 
     expect(progressEvents.map((e) => e.step)).toEqual([
-      'VALIDATING',
-      'EXTRACTING',
-      'AI_ANALYZING',
-      'FINALIZING',
+      AnalysisStep.VALIDATING,
+      AnalysisStep.EXTRACTING,
+      AnalysisStep.AI_ANALYZING,
+      AnalysisStep.FINALIZING,
     ]);
     expect(deps.rateLimiter.increment).toHaveBeenCalledWith('203.0.113.5');
-    expect(deps.paymentSessionRepo.create).toHaveBeenCalledWith(
-      '11111111-1111-4111-8111-111111111111',
-    );
+    expect(deps.paymentSessionRepo.create).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111');
     expect(deps.reportCrypto.encrypt).toHaveBeenCalledTimes(1);
     expect(errorEvents).toEqual([]);
     expect(completedEvents).toHaveLength(1);
@@ -131,29 +98,19 @@ describe('AnalyzePipelineService.runAnalysis', () => {
   });
 
   it('emits analysis:error on UNPARSABLE_PDF or CV_TOO_LONG without incrementing Redis, calling Gemini, or writing DB', async () => {
-    for (const code of ['UNPARSABLE_PDF', 'CV_TOO_LONG', 'CORRUPTED_OR_ENCRYPTED_PDF'] as const) {
+    for (const code of [ErrorCode.UNPARSABLE_PDF, ErrorCode.CV_TOO_LONG, ErrorCode.CORRUPTED_OR_ENCRYPTED_PDF] as const) {
       const { deps, errorEvents, completedEvents } = createMockDeps();
-      deps.pdfParser.parse = vi
-        .fn()
-        .mockRejectedValue(new AppError(code, 422, 'PDF rejected', { extractedChars: 12 }));
+      deps.pdfParser.parse = vi.fn().mockRejectedValue(new AppError(code, HttpStatus.UNPROCESSABLE_ENTITY, 'PDF rejected', { extractedChars: 12 }));
 
-      const pipeline = createAnalyzePipelineService(deps);
-      await pipeline.runAnalysis({
+      await createAnalyzePipelineService(deps).runAnalysis({
         reportId: '22222222-2222-4222-8222-222222222222',
         clientIp: '203.0.113.6',
         pdfBuffer: Buffer.from('%PDF-1.7\nscan'),
-        targetMarket: 'PL_EU',
-        language: 'PL',
+        targetMarket: TargetMarket.PL_EU,
+        language: ReportLanguage.PL,
       });
 
-      expect(errorEvents).toEqual([
-        {
-          reportId: '22222222-2222-4222-8222-222222222222',
-          code,
-          message: 'PDF rejected',
-          meta: { extractedChars: 12 },
-        },
-      ]);
+      expect(errorEvents).toEqual([{ reportId: '22222222-2222-4222-8222-222222222222', code, message: 'PDF rejected', meta: { extractedChars: 12 } }]);
       expect(completedEvents).toEqual([]);
       expect(deps.rateLimiter.increment).not.toHaveBeenCalled();
       expect(deps.geminiAnalyzer.analyze).not.toHaveBeenCalled();
@@ -163,28 +120,19 @@ describe('AnalyzePipelineService.runAnalysis', () => {
 
   it('emits AI_PROVIDER_TIMEOUT on Gemini failure without creating an orphan DB record', async () => {
     const { deps, errorEvents, completedEvents } = createMockDeps();
-    deps.geminiAnalyzer.analyze = vi
-      .fn()
-      .mockRejectedValue(new AppError('AI_PROVIDER_TIMEOUT', 504, 'AI provider request timed out'));
+    deps.geminiAnalyzer.analyze = vi.fn().mockRejectedValue(new AppError(ErrorCode.AI_PROVIDER_TIMEOUT, HttpStatus.GATEWAY_TIMEOUT, 'AI provider request timed out'));
 
-    const pipeline = createAnalyzePipelineService(deps);
-    await pipeline.runAnalysis({
+    await createAnalyzePipelineService(deps).runAnalysis({
       reportId: '33333333-3333-4333-8333-333333333333',
       clientIp: '203.0.113.7',
       pdfBuffer: Buffer.from('%PDF-1.7\nvalid'),
-      targetMarket: 'US_UK_GLOBAL',
-      language: 'EN',
+      targetMarket: TargetMarket.US_UK_GLOBAL,
+      language: ReportLanguage.EN,
     });
 
     expect(deps.rateLimiter.increment).toHaveBeenCalledWith('203.0.113.7');
     expect(deps.paymentSessionRepo.create).not.toHaveBeenCalled();
     expect(completedEvents).toEqual([]);
-    expect(errorEvents).toEqual([
-      {
-        reportId: '33333333-3333-4333-8333-333333333333',
-        code: 'AI_PROVIDER_TIMEOUT',
-        message: 'AI provider request timed out',
-      },
-    ]);
+    expect(errorEvents).toEqual([{ reportId: '33333333-3333-4333-8333-333333333333', code: ErrorCode.AI_PROVIDER_TIMEOUT, message: 'AI provider request timed out' }]);
   });
 });

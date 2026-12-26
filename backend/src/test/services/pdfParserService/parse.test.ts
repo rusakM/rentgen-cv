@@ -1,4 +1,6 @@
+import { ErrorCode } from '@shared/enums';
 import { describe, expect, it, vi } from 'vitest';
+import { HttpStatus } from '../../../core/enums.js';
 import { AppError } from '../../../core/errors.js';
 import { createPdfParserService, type PdfTextExtractor } from '../../../services/pdfParserService.js';
 
@@ -39,16 +41,10 @@ describe('PdfParserService.parse', () => {
     const extractPdf = vi.fn<PdfTextExtractor>();
     const parser = createPdfParserService(extractPdf);
 
-    const invalidSamples = [
-      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]),
-      Buffer.from('Not a PDF file at all'),
-      Buffer.from('%PDF'),
-    ];
-
-    for (const sample of invalidSamples) {
+    for (const sample of [Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]), Buffer.from('Not a PDF file at all'), Buffer.from('%PDF')]) {
       const error = await captureAppError(parser.parse(sample));
-      expect(error.code).toBe('INVALID_FILE_FORMAT');
-      expect(error.statusCode).toBe(400);
+      expect(error.code).toBe(ErrorCode.INVALID_FILE_FORMAT);
+      expect(error.statusCode).toBe(HttpStatus.BAD_REQUEST);
     }
 
     expect(extractPdf).not.toHaveBeenCalled();
@@ -56,12 +52,10 @@ describe('PdfParserService.parse', () => {
 
   it('throws CORRUPTED_OR_ENCRYPTED_PDF when the underlying PDF extractor fails', async () => {
     const extractPdf = vi.fn<PdfTextExtractor>().mockRejectedValue(new Error('Password required'));
-    const parser = createPdfParserService(extractPdf);
+    const error = await captureAppError(createPdfParserService(extractPdf).parse(Buffer.from('%PDF-1.5\ncorrupted-bytes')));
 
-    const error = await captureAppError(parser.parse(Buffer.from('%PDF-1.5\ncorrupted-bytes')));
-
-    expect(error.code).toBe('CORRUPTED_OR_ENCRYPTED_PDF');
-    expect(error.statusCode).toBe(422);
+    expect(error.code).toBe(ErrorCode.CORRUPTED_OR_ENCRYPTED_PDF);
+    expect(error.statusCode).toBe(HttpStatus.UNPROCESSABLE_ENTITY);
   });
 
   it('throws UNPARSABLE_PDF when extracted text has fewer than 100 chars or fewer than 15 words', async () => {
@@ -69,34 +63,21 @@ describe('PdfParserService.parse', () => {
     const enoughCharsButFewWords = 'LongUnbrokenString'.repeat(7);
 
     for (const rawText of [shortCharsButEnoughWords, enoughCharsButFewWords]) {
-      const extractPdf = vi.fn<PdfTextExtractor>().mockResolvedValue({
-        numpages: 1,
-        text: rawText,
-      });
-      const parser = createPdfParserService(extractPdf);
-
-      const error = await captureAppError(parser.parse(Buffer.from('%PDF-1.4\nempty-scan')));
-      expect(error.code).toBe('UNPARSABLE_PDF');
-      expect(error.statusCode).toBe(422);
+      const extractPdf = vi.fn<PdfTextExtractor>().mockResolvedValue({ numpages: 1, text: rawText });
+      const error = await captureAppError(createPdfParserService(extractPdf).parse(Buffer.from('%PDF-1.4\nempty-scan')));
+      expect(error.code).toBe(ErrorCode.UNPARSABLE_PDF);
+      expect(error.statusCode).toBe(HttpStatus.UNPROCESSABLE_ENTITY);
       expect(error.meta).toEqual({ extractedChars: rawText.length });
     }
   });
 
   it('throws CV_TOO_LONG when normalized text exceeds 25000 characters', async () => {
     const oversizedText = 'Experienced backend developer building services. '.repeat(550).trim();
-    const extractPdf = vi.fn<PdfTextExtractor>().mockResolvedValue({
-      numpages: 12,
-      text: oversizedText,
-    });
-    const parser = createPdfParserService(extractPdf);
+    const extractPdf = vi.fn<PdfTextExtractor>().mockResolvedValue({ numpages: 12, text: oversizedText });
+    const error = await captureAppError(createPdfParserService(extractPdf).parse(Buffer.from('%PDF-1.7\nlong-cv')));
 
-    const error = await captureAppError(parser.parse(Buffer.from('%PDF-1.7\nlong-cv')));
-
-    expect(error.code).toBe('CV_TOO_LONG');
-    expect(error.statusCode).toBe(422);
-    expect(error.meta).toEqual({
-      extractedChars: oversizedText.length,
-      maxChars: 25000,
-    });
+    expect(error.code).toBe(ErrorCode.CV_TOO_LONG);
+    expect(error.statusCode).toBe(HttpStatus.UNPROCESSABLE_ENTITY);
+    expect(error.meta).toEqual({ extractedChars: oversizedText.length, maxChars: 25000 });
   });
 });

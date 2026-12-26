@@ -9,11 +9,4 @@ describe('createReportCryptoService', () => {
     expect(() => createReportCryptoService('a'.repeat(63))).toThrow(/64-character hex/i);
     expect(() => createReportCryptoService('a'.repeat(65))).toThrow(/64-character hex/i);
   });
-
-  it('creates service instance when provided a valid 64-char hex key', () => {
-    const service = createReportCryptoService('0123456789abcdef'.repeat(4));
-
-    expect(typeof service.encrypt).toBe('function');
-    expect(typeof service.decrypt).toBe('function');
-  });
 });

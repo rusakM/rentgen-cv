@@ -1,11 +1,4 @@
-import type {
-  ExportPdfRequest,
-  FullAnalysisReport,
-  SendEmailRequest,
-  SendEmailResponse,
-  UnlockReportRequest,
-  UnlockReportResponse,
-} from '@shared/types';
+import type { ExportPdfRequest, FullAnalysisReport, SendEmailRequest, SendEmailResponse, UnlockReportRequest, UnlockReportResponse } from '@shared/types';
 import type { TDocumentDefinitions } from 'pdfmake/interfaces';
 import type { PaymentSessionRepository } from '../repositories/paymentSessionRepository.js';
 import type { ReportCryptoService } from '../services/reportCryptoService.js';
@@ -87,9 +80,4 @@ export interface ReportAccessService {
   unlockReport(input: UnlockReportRequest): Promise<UnlockReportResponse>;
   exportPdf(input: ExportPdfRequest): Promise<ExportedPdfResult>;
   sendEmail(input: SendEmailRequest): Promise<SendEmailResponse>;
-}
-
-/** Optional overrides for `reportsController.setupRouting`. */
-export interface ReportsControllerDeps {
-  reportAccessService: ReportAccessService;
 }

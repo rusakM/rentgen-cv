@@ -9,11 +9,7 @@ function notifyJoinAck(ack: unknown, joined: boolean): void {
 }
 
 function handleAnalysisJoin(socket: Socket, payload: unknown, ack?: unknown): void {
-  const { error, value } = analysisJoinSchema.validate(payload, {
-    abortEarly: false,
-    stripUnknown: true,
-  });
-
+  const { error, value } = analysisJoinSchema.validate(payload, { abortEarly: false, stripUnknown: true });
   if (error || !value) {
     notifyJoinAck(ack, false);
     return;
@@ -25,7 +21,5 @@ function handleAnalysisJoin(socket: Socket, payload: unknown, ack?: unknown): vo
 
 /** Registers all `analysis:*` client-to-server socket listeners onto a connected socket. */
 export function registerAnalysisHandlers(socket: Socket): void {
-  socket.on(SOCKET_EVENTS.analysis.join, function onAnalysisJoin(payload: unknown, ack?: unknown) {
-    handleAnalysisJoin(socket, payload, ack);
-  });
+  socket.on(SOCKET_EVENTS.analysis.join, (payload: unknown, ack?: unknown): void => handleAnalysisJoin(socket, payload, ack));
 }

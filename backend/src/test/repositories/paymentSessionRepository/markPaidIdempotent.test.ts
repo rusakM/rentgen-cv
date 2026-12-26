@@ -1,3 +1,4 @@
+import { PaymentStatus } from '@shared/enums';
 import { describe, expect, it, vi } from 'vitest';
 import type { DbQueryExecutor } from '../../../db/types.js';
 import { createPaymentSessionRepository } from '../../../repositories/paymentSessionRepository.js';
@@ -10,7 +11,7 @@ describe('PaymentSessionRepository.markPaidIdempotent', () => {
       rows: [
         {
           report_id: '44444444-4444-4444-8444-444444444444',
-          status: 'PAID',
+          status: PaymentStatus.PAID,
           stripe_session_id: 'cs_test_paid',
           pdf_exported_count: 0,
           email_sent: false,
@@ -21,8 +22,7 @@ describe('PaymentSessionRepository.markPaidIdempotent', () => {
       rowCount: 1,
     });
 
-    const repo = createPaymentSessionRepository({ query });
-    const session = await repo.markPaidIdempotent('44444444-4444-4444-8444-444444444444');
+    const session = await createPaymentSessionRepository({ query }).markPaidIdempotent('44444444-4444-4444-8444-444444444444');
 
     expect(query).toHaveBeenCalledTimes(1);
     const [sql, params] = query.mock.calls[0] ?? [];
@@ -31,7 +31,7 @@ describe('PaymentSessionRepository.markPaidIdempotent', () => {
     expect(params).toEqual(['44444444-4444-4444-8444-444444444444']);
     expect(session).toEqual({
       reportId: '44444444-4444-4444-8444-444444444444',
-      status: 'PAID',
+      status: PaymentStatus.PAID,
       stripeSessionId: 'cs_test_paid',
       pdfExportedCount: 0,
       emailSent: false,
@@ -41,14 +41,7 @@ describe('PaymentSessionRepository.markPaidIdempotent', () => {
   });
 
   it('returns null when the session does not exist', async () => {
-    const query = vi.fn<DbQueryExecutor['query']>().mockResolvedValue({
-      rows: [],
-      rowCount: 0,
-    });
-
-    const repo = createPaymentSessionRepository({ query });
-    const session = await repo.markPaidIdempotent('44444444-4444-4444-8444-444444444444');
-
-    expect(session).toBeNull();
+    const query = vi.fn<DbQueryExecutor['query']>().mockResolvedValue({ rows: [], rowCount: 0 });
+    expect(await createPaymentSessionRepository({ query }).markPaidIdempotent('44444444-4444-4444-8444-444444444444')).toBeNull();
   });
 });

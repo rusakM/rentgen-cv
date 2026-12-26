@@ -1,5 +1,7 @@
+import { ErrorCode, ReportLanguage, TargetMarket } from '@shared/enums';
 import type { FullAnalysisReport } from '@shared/types';
 import { describe, expect, it } from 'vitest';
+import { HttpStatus } from '../../../core/enums.js';
 import { AppError } from '../../../core/errors.js';
 import { createReportCryptoService } from '../../../services/reportCryptoService.js';
 
@@ -8,17 +10,12 @@ const TEST_KEY = 'fedcba9876543210'.repeat(4);
 const sampleReport: FullAnalysisReport = {
   reportId: '22222222-2222-4222-8222-222222222222',
   createdAt: '2026-12-24T20:00:00.000Z',
-  targetMarket: 'US_UK_GLOBAL',
-  language: 'EN',
+  targetMarket: TargetMarket.US_UK_GLOBAL,
+  language: ReportLanguage.EN,
   atsParsable: true,
   hasJobDescription: false,
   overallScore: 68,
-  categories: {
-    atsReadability: 80,
-    impactAndMetrics: 55,
-    keywordsMatch: null,
-    structureAndFormatting: 72,
-  },
+  categories: { atsReadability: 80, impactAndMetrics: 55, keywordsMatch: null, structureAndFormatting: 72 },
   summary: 'Strong tech stack, missing quantified impact.',
   criticalIssues: ['Photo present on US resume', 'No metrics in work history', 'Summary too generic'],
   missingKeywords: [],
@@ -46,10 +43,7 @@ describe('ReportCryptoService.decrypt', () => {
   it('decrypts a valid payload back to an identical FullAnalysisReport for the matching reportId', () => {
     const service = createReportCryptoService(TEST_KEY);
     const encrypted = service.encrypt(sampleReport.reportId, sampleReport);
-
-    const decrypted = service.decrypt(sampleReport.reportId, encrypted);
-
-    expect(decrypted).toEqual(sampleReport);
+    expect(service.decrypt(sampleReport.reportId, encrypted)).toEqual(sampleReport);
   });
 
   it('throws INVALID_ENCRYPTED_PAYLOAD when token format or segment lengths are malformed', () => {
@@ -60,8 +54,8 @@ describe('ReportCryptoService.decrypt', () => {
       try {
         service.decrypt(sampleReport.reportId, malformed);
       } catch (err) {
-        expect((err as AppError).code).toBe('INVALID_ENCRYPTED_PAYLOAD');
-        expect((err as AppError).statusCode).toBe(400);
+        expect((err as AppError).code).toBe(ErrorCode.INVALID_ENCRYPTED_PAYLOAD);
+        expect((err as AppError).statusCode).toBe(HttpStatus.BAD_REQUEST);
       }
     }
   });
@@ -71,14 +65,9 @@ describe('ReportCryptoService.decrypt', () => {
     const encrypted = service.encrypt(sampleReport.reportId, sampleReport);
     const otherReportId = '33333333-3333-4333-8333-333333333333';
 
-    try {
-      service.decrypt(otherReportId, encrypted);
-      expect.fail('Expected DECRYPTION_FAILED error');
-    } catch (err) {
-      expect(err).toBeInstanceOf(AppError);
-      expect((err as AppError).code).toBe('DECRYPTION_FAILED');
-      expect((err as AppError).statusCode).toBe(403);
-    }
+    expect(() => service.decrypt(otherReportId, encrypted)).toThrowError(
+      expect.objectContaining({ code: ErrorCode.DECRYPTION_FAILED, statusCode: HttpStatus.FORBIDDEN }),
+    );
   });
 
   it('throws DECRYPTION_FAILED when 1 byte of authTag or ciphertext is tampered with', () => {
@@ -89,14 +78,9 @@ describe('ReportCryptoService.decrypt', () => {
     const tamperedCiphertext = `${iv}.${authTag}.${flipFirstByte(ciphertext ?? '')}`;
 
     for (const tampered of [tamperedAuthTag, tamperedCiphertext]) {
-      try {
-        service.decrypt(sampleReport.reportId, tampered);
-        expect.fail('Expected DECRYPTION_FAILED error');
-      } catch (err) {
-        expect(err).toBeInstanceOf(AppError);
-        expect((err as AppError).code).toBe('DECRYPTION_FAILED');
-        expect((err as AppError).statusCode).toBe(403);
-      }
+      expect(() => service.decrypt(sampleReport.reportId, tampered)).toThrowError(
+        expect.objectContaining({ code: ErrorCode.DECRYPTION_FAILED, statusCode: HttpStatus.FORBIDDEN }),
+      );
     }
   });
 });

@@ -1,63 +1,71 @@
+import { HealthStatus, ServiceHealthState } from '@shared/enums';
 import express, { Router } from 'express';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
+import { HttpStatus } from '../../../core/enums.js';
+
+const { checkPostgresHealthMock, pingRedisUrlMock } = vi.hoisted(() => ({
+  checkPostgresHealthMock: vi.fn<() => Promise<boolean>>(),
+  pingRedisUrlMock: vi.fn<() => Promise<boolean>>(),
+}));
+
+vi.mock('../../../db/healthCheck.js', () => ({
+  checkPostgresHealth: checkPostgresHealthMock,
+  closePgPool: vi.fn(),
+  getSharedPgPool: vi.fn(),
+}));
+
+vi.mock('../../../core/redisHealth.js', () => ({
+  pingRedisUrl: pingRedisUrlMock,
+}));
+
 import setupHealthRouting from '../../../controllers/healthController.js';
 
+function createHealthTestApp() {
+  const app = express();
+  const router = Router();
+  setupHealthRouting(router);
+  app.use('/api/v1', router);
+  return app;
+}
+
 describe('healthController.setupRouting', () => {
-  it('returns 200 ok when both PostgreSQL and Redis probes succeed', async () => {
-    const app = express();
-    const router = Router();
-    setupHealthRouting(router, {
-      checkPostgres: vi.fn().mockResolvedValue(true),
-      checkRedis: vi.fn().mockResolvedValue(true),
-    });
-    app.use('/api/v1', router);
+  it('returns 200 ok with no-store headers when both PostgreSQL and Redis probes succeed', async () => {
+    checkPostgresHealthMock.mockResolvedValueOnce(true);
+    pingRedisUrlMock.mockResolvedValueOnce(true);
 
-    const response = await request(app).get('/api/v1/health');
+    const response = await request(createHealthTestApp()).get('/api/v1/health');
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(HttpStatus.OK);
+    expect(response.headers['cache-control']).toContain('no-store');
     expect(response.body).toEqual({
-      status: 'ok',
-      postgres: 'up',
-      redis: 'up',
+      status: HealthStatus.OK,
+      postgres: ServiceHealthState.UP,
+      redis: ServiceHealthState.UP,
     });
   });
 
-  it('returns 503 degraded when PostgreSQL rejects', async () => {
-    const app = express();
-    const router = Router();
-    setupHealthRouting(router, {
-      checkPostgres: vi.fn().mockRejectedValue(new Error('Connection refused')),
-      checkRedis: vi.fn().mockResolvedValue(true),
+  it('returns 503 degraded when PostgreSQL rejects or Redis returns false', async () => {
+    checkPostgresHealthMock.mockRejectedValueOnce(new Error('Connection refused'));
+    pingRedisUrlMock.mockResolvedValueOnce(true);
+    const pgDownRes = await request(createHealthTestApp()).get('/api/v1/health');
+
+    expect(pgDownRes.status).toBe(HttpStatus.SERVICE_UNAVAILABLE);
+    expect(pgDownRes.body).toEqual({
+      status: HealthStatus.DEGRADED,
+      postgres: ServiceHealthState.DOWN,
+      redis: ServiceHealthState.UP,
     });
-    app.use('/api/v1', router);
 
-    const response = await request(app).get('/api/v1/health');
+    checkPostgresHealthMock.mockResolvedValueOnce(true);
+    pingRedisUrlMock.mockResolvedValueOnce(false);
+    const redisDownRes = await request(createHealthTestApp()).get('/api/v1/health');
 
-    expect(response.status).toBe(503);
-    expect(response.body).toEqual({
-      status: 'degraded',
-      postgres: 'down',
-      redis: 'up',
-    });
-  });
-
-  it('returns 503 degraded when Redis returns false', async () => {
-    const app = express();
-    const router = Router();
-    setupHealthRouting(router, {
-      checkPostgres: vi.fn().mockResolvedValue(true),
-      checkRedis: vi.fn().mockResolvedValue(false),
-    });
-    app.use('/api/v1', router);
-
-    const response = await request(app).get('/api/v1/health');
-
-    expect(response.status).toBe(503);
-    expect(response.body).toEqual({
-      status: 'degraded',
-      postgres: 'up',
-      redis: 'down',
+    expect(redisDownRes.status).toBe(HttpStatus.SERVICE_UNAVAILABLE);
+    expect(redisDownRes.body).toEqual({
+      status: HealthStatus.DEGRADED,
+      postgres: ServiceHealthState.UP,
+      redis: ServiceHealthState.DOWN,
     });
   });
 });
