@@ -24,7 +24,8 @@ export interface PdfParserService {
   parse(buffer: Buffer): Promise<ParsedPdfResult>;
 }
 
-function hasPdfMagicBytes(buffer: Buffer): boolean {
+/** Verifies the ASCII `%PDF-` magic header on an uploaded in-memory buffer. */
+export function hasPdfMagicBytes(buffer: Buffer): boolean {
   return (
     buffer.length >= PDF_MAGIC_HEADER.length &&
     buffer.subarray(0, PDF_MAGIC_HEADER.length).toString('ascii') === PDF_MAGIC_HEADER

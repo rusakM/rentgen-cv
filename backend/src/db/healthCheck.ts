@@ -3,7 +3,8 @@ import { createPgPool } from './pool.js';
 
 let sharedPool: Pool | null = null;
 
-function getSharedPool(): Pool {
+/** Returns the lazily initialized shared PostgreSQL connection pool. */
+export function getSharedPgPool(): Pool {
   if (!sharedPool) {
     sharedPool = createPgPool();
   }
@@ -12,7 +13,7 @@ function getSharedPool(): Pool {
 
 /** Verifies PostgreSQL connectivity using a lightweight `SELECT 1` probe. */
 export async function checkPostgresHealth(): Promise<boolean> {
-  await getSharedPool().query('SELECT 1');
+  await getSharedPgPool().query('SELECT 1');
   return true;
 }
 

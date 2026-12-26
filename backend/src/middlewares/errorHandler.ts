@@ -1,5 +1,6 @@
 import type { ApiErrorResponse } from '@shared/types';
 import type { ErrorRequestHandler, NextFunction, Request, Response } from 'express';
+import multer from 'multer';
 import { AppError } from '../core/errors.js';
 
 /** Optional error logger callback (must never log request bodies or PII). */
@@ -20,6 +21,16 @@ export function createErrorHandler(
   ): void {
     if (res.headersSent) {
       next(err);
+      return;
+    }
+
+    if (err instanceof multer.MulterError) {
+      const isFileTooLarge = err.code === 'LIMIT_FILE_SIZE';
+      const payload: ApiErrorResponse = isFileTooLarge
+        ? { code: 'FILE_TOO_LARGE', message: 'Uploaded PDF exceeds the 5 MB limit' }
+        : { code: 'INVALID_FILE_FORMAT', message: 'Invalid file upload' };
+
+      res.status(400).json(payload);
       return;
     }
 
