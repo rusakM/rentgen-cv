@@ -29,7 +29,7 @@ export interface PaymentSessionRepository {
 const SESSION_COLUMNS =
   'report_id, status, stripe_session_id, pdf_exported_count, email_sent, created_at, paid_at';
 
-const DEFAULT_MAX_PDF_EXPORTS = 3;
+export const DEFAULT_MAX_PDF_EXPORTS = 10;
 
 function isPaymentStatus(value: unknown): value is PaymentStatus {
   return value === 'UNPAID' || value === 'PENDING' || value === 'PAID';

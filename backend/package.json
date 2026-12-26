@@ -6,7 +6,7 @@
   "main": "dist/backend/src/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.cpSync('src/db/migrations','dist/backend/src/db/migrations',{recursive:true});\"",
+    "build": "tsc -p tsconfig.build.json && node -e \"const fs=require('node:fs');fs.cpSync('src/db/migrations','dist/backend/src/db/migrations',{recursive:true});if(fs.existsSync('src/cache/translations')){fs.cpSync('src/cache/translations','dist/backend/src/cache/translations',{recursive:true});}\"",
     "start": "node dist/backend/src/index.js",
     "db:migrate": "tsx src/db/migrate.ts",
     "test": "vitest run --passWithNoTests",
@@ -23,6 +23,7 @@
     "joi": "^18.3.2",
     "multer": "^2.5.0",
     "pdf-parse": "^1.1.4",
+    "pdfmake": "^0.3.16",
     "pg": "^8.13.1",
     "socket.io": "^4.8.4",
     "stripe": "^23.4.0"
@@ -33,6 +34,7 @@
     "@types/multer": "^2.3.0",
     "@types/node": "^22.10.2",
     "@types/pdf-parse": "^1.1.5",
+    "@types/pdfmake": "^0.3.6",
     "@types/pg": "^8.11.10",
     "@types/supertest": "^7.2.1",
     "socket.io-client": "^4.8.4",

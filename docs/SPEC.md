@@ -302,10 +302,11 @@ export interface HealthResponse {
   - Wyświetla subtelny banner informujący o anulowanej płatności i pozostawia darmowy podgląd z możliwością ponownego przejścia do płatności.
 - **Prywatność:** Przycisk „Usuń całą historię z przeglądarki” czyści `localStorage` natychmiastowo.
 
-- **Tłumaczenia i Tolgee (`@tolgee/react`):**
+- **Tłumaczenia i Tolgee (`@tolgee/react` + cache backendu):**
   - **Tryb deweloperski (`import.meta.env.DEV`):** `Tolgee().use(DevTools())` łączy się z serwerem Tolgee (`VITE_TOLGEE_API_URL` + `VITE_TOLGEE_API_KEY`) do edycji in-context i synchronizacji kluczy.
   - **Tryb produkcyjny (`frontend/dist/`):** `VITE_TOLGEE_API_KEY` **nie trafia** do publicznego bundle'a JS. Tłumaczenia są pobierane przed buildem przez `@tolgee/cli` (`tolgee pull`) do `frontend/src/i18n/{pl,en}.json` jako `staticData` (opcjonalnie z publicznym Tolgee Content Delivery `VITE_TOLGEE_CONTENT_DELIVERY_URL` i fallbackiem na `staticData`).
-  - **Prywatność i testy:** Na serwer Tolgee trafiają wyłącznie statyczne klucze UI (w tym mapowanie `ErrorCode` i `AnalysisStep` z parametrami np. `{ extractedChars }`), nigdy dane CV. W testach Vitest `<TolgeeProvider>` używa wyłącznie lokalnych `staticData` bez zapytań sieciowych.
+  - **Backend (`backend/src/cache/translations/`):** Tłumaczenia treści generowanych po stronie backendu (etykiety raportów PDF `pdf.*` oraz szablony e-mail `email.*`) są przechowywane w Tolgee i eksportowane lokalnie / przed buildem do katalogu `backend/src/cache/translations/` (`pl.json`, `en.json`), który jest wykluczony z repozytorium (`.gitignore`); w razie braku plików cache backend bezpiecznie korzysta z wbudowanych wartości domyślnych.
+  - **Prywatność i testy:** Na serwer Tolgee trafiają wyłącznie statyczne klucze UI/szablonów (w tym mapowanie `ErrorCode` i `AnalysisStep` z parametrami np. `{ extractedChars }`), nigdy dane CV. W testach Vitest `<TolgeeProvider>` oraz backendowy `TranslationService` działają w pełni offline na lokalnych danych bez zapytań sieciowych.
 
 ---
 

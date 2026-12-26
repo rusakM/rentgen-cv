@@ -22,3 +22,6 @@ npm-debug.log*
 # Docker persistent data
 pg_data/
 redis_data/
+
+# Exported Tolgee translation cache
+backend/src/cache/translations/

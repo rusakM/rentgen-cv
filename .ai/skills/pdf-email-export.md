@@ -11,7 +11,7 @@ Zarówno `/api/v1/reports/export-pdf`, jak i `/api/v1/reports/send-email` przyjm
 
 ## Generowanie PDF (`pdfmake` — bez Puppeteera!)
 - **Czcionki (KRYTYCZNE dla języka polskiego):** Użyj wbudowanej lub dołączonej czcionki `Roboto` (Regular, Medium/Bold) z pełnym zestawem znaków Latin-Extended (`ą, ć, ę, ł, ń, ó, ś, ź, ż`). Nie używaj standardowych fontów Type1 (Helvetica), ponieważ psują polskie znaki.
-- **Dwujęzyczność (`report.language`):** Etykiety sekcji i nazwa pliku dopasowane do języka raportu (`RentgenCV-Raport.pdf` dla `PL`, `RentgenCV-Report.pdf` dla `EN`).
+- **Dwujęzyczność (`report.language` + Tolgee cache):** Etykiety sekcji PDF (`pdf.*`) i treści e-maila (`email.*`) są przechowywane w Tolgee i eksportowane do gitignore'owanego katalogu `backend/src/cache/translations/{pl,en}.json` (z bezpiecznym fallbackiem domyślnym w `translationService.ts`); nazwa pliku to `RentgenCV-Raport.pdf` dla `PL`, `RentgenCV-Report.pdf` dla `EN`.
 - **Limity nadużyć:** Przed wygenerowaniem sprawdź `pdf_exported_count < 10` (`429 PDF_EXPORT_LIMIT_REACHED`), a po sukcesie wykonaj `UPDATE payment_sessions SET pdf_exported_count = pdf_exported_count + 1 WHERE report_id = $1`.
 - **Struktura PDF (zgodna z Design Systemem RentgenCV):**
   - Nagłówek z nazwą **RentgenCV** (`rentgencv.pl`), datą analizy i wynikiem ogólnym (`overallScore / 100`).

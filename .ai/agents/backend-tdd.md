@@ -22,6 +22,7 @@ Jesteś inżynierem backendu Node.js/TypeScript. Implementujesz API, warstwę So
   - Zamiast katalogu wielu plików `routes/` używamy `src/controllers/`: `controllers/index.ts` tworzy i eksportuje główny `router` oraz dedykowany `webhookRouter` (jedyne routery importowane w `app.ts`, gdzie `webhookRouter` jest montowany przed `express.json()`), a każdy kontroler domyślnie eksportuje funkcję `setupRouting(router)` rejestrującą wszystkie jego ścieżki.
   - **Zakaz funkcji anonimowych przy definiowaniu endpointów** — do metod routera przekazuj wyłącznie nazwane funkcje handlerów. Funkcje middleware i handlery muszą mieć jawnie określone parametry `(req: Request, res: Response)` oraz opcjonalnie `next: NextFunction` (lub `(err: unknown, req: Request, res: Response, next: NextFunction)`).
   - Warstwa WebSockets znajduje się w `src/sockets/`, a `src/index.ts` (lub `app.ts`) wywołuje wyłącznie `initSockets(...)`. Funkcje pomocnicze i probe'y połączeń (np. `pingRedisUrl`, healthchecki DB) trzymaj w wydzielonych modułach (`core/`, `db/`), nie bezpośrednio w `index.ts`.
+  - Do operacji na plikach używaj wyłącznie asynchronicznego `node:fs/promises` (zakaz synchronicznych metod `*Sync` z `node:fs`).
 - Architektura warstwowa z Dependency Injection (`Controllers/Routes -> Middlewares/Joi Validation -> Services -> Repositories`), co umożliwia pełne mockowanie zależności w testach.
 - Obsługa błędów przez centralny middleware błędów zwracający ustrukturyzowany JSON `{ code, message, meta? }` zgodny z `ApiErrorResponse`.
 
