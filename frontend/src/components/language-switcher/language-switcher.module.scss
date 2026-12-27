@@ -1,0 +1,48 @@
+@use '@styles/colors.scss';
+@use '@styles/fonts.scss';
+@use '@styles/mixins.scss';
+
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background-color: colors.$surface-subtle;
+  border: 1px solid colors.$border-default;
+  border-radius: colors.$radius-pill;
+}
+
+.option {
+  @include mixins.touch-target();
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: colors.$radius-pill;
+  background: transparent;
+  color: colors.$ink-muted;
+  font-family: fonts.$font-sans;
+  font-size: 13px;
+  font-weight: fonts.$weight-semibold;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+  }
+
+  @include mixins.desktop-hover {
+    &:hover:not(.active) {
+      color: colors.$ink-primary;
+    }
+  }
+}
+
+.active {
+  background-color: colors.$surface-card;
+  color: colors.$brand-primary;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}

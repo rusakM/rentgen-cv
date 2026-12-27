@@ -1,0 +1,44 @@
+@use '@styles/breakpoints.scss';
+@use '@styles/colors.scss';
+@use '@styles/fonts.scss';
+@use '@styles/mixins.scss';
+
+.section {
+  @include mixins.container(breakpoints.$container-form);
+  padding-top: 64px;
+  padding-bottom: 64px;
+  text-align: center;
+}
+
+.code {
+  @include mixins.mono-metric();
+  margin: 0 0 8px;
+  font-size: 48px;
+  font-weight: fonts.$weight-bold;
+  color: colors.$brand-primary;
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: fonts.$weight-semibold;
+  color: colors.$ink-primary;
+}
+
+.backLink {
+  @include mixins.touch-target();
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  border-radius: colors.$radius-md;
+  background-color: colors.$brand-primary;
+  color: colors.$ink-inverse;
+  font-weight: fonts.$weight-semibold;
+
+  @include mixins.desktop-hover {
+    &:hover {
+      background-color: colors.$brand-primary-hover;
+    }
+  }
+}

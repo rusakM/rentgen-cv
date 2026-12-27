@@ -31,7 +31,7 @@ Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treś
 
 * **Backend:** Node.js (v20+), TypeScript (`strict`), Express.js, Socket.io, Multer, Joi, `pdf-parse`, `pdfmake` (czcionka Roboto Latin-Ext), Nodemailer, `@google/genai` (`gemini-2.5-flash`), Stripe SDK.
 * **Bazy danych i Cache:** PostgreSQL 16 (księgowość sesji płatności), Redis 7 (wyłącznie Rate Limiting per IP).
-* **Frontend:** React (Vite + TypeScript), Tailwind CSS, TanStack Query, Axios, `socket.io-client`, Cloudflare Turnstile, **Tolgee (`@tolgee/react` + serwer Tolgee, `PL` / `EN`)**, `localStorage`.
+* **Frontend:** React (Vite + TypeScript), **SCSS Modules (`sass-embedded` + tokeny Penpot w `src/styles/`)**, `react-responsive`, TanStack Query, Axios (`/api/*` bez ujawniania `/api/v1`), `socket.io-client`, Cloudflare Turnstile, **Tolgee (`@tolgee/react` + `@tolgee/format-icu`, `BackendFetch('/cdn/translations')`, `PL` / `EN`)**, `localStorage`.
 * **Infrastruktura:** Docker Compose (`postgres`, `redis`, `backend`) + Nginx na hoście serwujący statyczny build `frontend/dist/` (zoptymalizowane pod VPS **Mikrus** 1–2 GB RAM).
 * **Testy i Metodologia:** Spec-Driven Development (SDD) + Test-Driven Development (TDD: **Vitest** + **Supertest** + **Testing Library**).
 
@@ -49,7 +49,8 @@ Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treś
 ├── docs/
 │   ├── BUSINESS_CONCEPT.md     # Koncepcja biznesowa, KPI, ekonomia jednostkowa
 │   ├── SPEC.md                 # Specyfikacja techniczna, kontrakty API i baza danych
-│   └── UI_WIREFRAMES.md        # Design System (tokeny Penpot/Tailwind) i makiety ekranów
+│   ├── translations/           # Tematyczne pliki CSV (key,en,pl) gotowe do importu na serwer Tolgee
+│   └── UI_WIREFRAMES.md        # Design System (tokeny Penpot/SCSS Modules) i makiety ekranów
 ├── shared/                     # Współdzielone typy TypeScript (czyste typy, alias @shared/*)
 ├── backend/                    # Niezależny projekt Node.js/Express (port 8081, src/ + src/test/, własny package.json)
 ├── frontend/                   # Niezależny projekt React + Vite (port 3000, src/ + src/test/, własny package.json)
@@ -64,7 +65,7 @@ Aplikacja została zaprojektowana tak, aby **żadne dane osobowe (PII) ani treś
 ### 1. Wymagania wstępne
 * Node.js v20+
 * Docker & Docker Compose
-* Klucze API: Google AI Studio (Gemini), Stripe (Tryb testowy + Stripe CLI do webhooków), Cloudflare Turnstile (klucze testowe), serwer **Tolgee** (`VITE_TOLGEE_API_URL` + `VITE_TOLGEE_API_KEY` do trybu dev i `tolgee pull`)
+* Klucze API: Google AI Studio (Gemini), Stripe (Tryb testowy + Stripe CLI do webhooków), Cloudflare Turnstile (klucze testowe), serwer **Tolgee** (`VITE_TOLGEE_API_URL` + `VITE_TOLGEE_API_KEY` wyłącznie w trybie dev)
 
 ### 2. Konfiguracja zmiennych środowiskowych
 Utwórz i uzupełnij lokalne pliki `backend/.env` (zmienne bazy, Redisa, port `8081`, `ALLOWED_ORIGINS=http://localhost:3000`, klucze API i SMTP) oraz `frontend/.env` (`VITE_*`).
@@ -83,7 +84,7 @@ cd frontend && npm install && npm run dev
 ```
 
 ### 4. Uruchomienie testów (TDD — Vitest)
-Wszystkie testy działają bez wywoływania prawdziwych zewnętrznych API (pełne mockowanie Gemini, Stripe, Turnstile, SMTP oraz lokalne `staticData` dla Tolgee):
+Wszystkie testy działają bez wywoływania prawdziwych zewnętrznych API (pełne mockowanie Gemini, Stripe, Turnstile, SMTP oraz `@tolgee/react` w Vitest):
 ```bash
 # Testy i typecheck backendu (unit + Supertest integration)
 cd backend && npm test && npm run typecheck

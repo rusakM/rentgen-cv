@@ -1,0 +1,29 @@
+@use '@styles/breakpoints.scss';
+@use '@styles/colors.scss';
+@use '@styles/fonts.scss';
+@use '@styles/mixins.scss';
+
+.section {
+  @include mixins.container(breakpoints.$container-report);
+  padding-top: 40px;
+  padding-bottom: 64px;
+}
+
+.card {
+  @include mixins.card-surface();
+  padding: 24px;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: fonts.$weight-bold;
+  color: colors.$ink-primary;
+}
+
+.reportId {
+  @include mixins.mono-metric();
+  margin: 0;
+  font-size: 14px;
+  color: colors.$ink-muted;
+}

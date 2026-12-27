@@ -1,0 +1,46 @@
+key,en,pl
+app.brand,RentgenCV,RentgenCV
+app.language.switcherLabel,Language switcher,Przełącznik języka
+app.routes.home.title,RentgenCV,RentgenCV
+app.routes.home.subtitle,"ATS & recruiter CV audit with Zero-Storage architecture.","Audyt CV pod systemy ATS i rekruterów w architekturze Zero-Storage."
+app.routes.report.title,CV Audit Report,Raport audytu CV
+app.routes.report.idLabel,Report ID: {reportId},ID raportu: {reportId}
+app.routes.terms.title,Terms of Service,Regulamin
+app.routes.terms.placeholder,Service terms template (Zero-Storage).,Szablon regulaminu serwisu (Zero-Storage).
+app.routes.privacy.title,Privacy Policy,Polityka prywatności
+app.routes.privacy.placeholder,Zero-Storage and GDPR privacy policy template.,Szablon polityki prywatności Zero-Storage i RODO.
+app.routes.notFound.title,Page not found,Nie znaleziono strony
+app.routes.notFound.backHome,Back to home,Wróć na stronę główną
+common.loading,Loading...,Ładowanie...
+common.retry,Try again,Spróbuj ponownie
+common.backHome,Back to home,Wróć na stronę główną
+common.close,Close,Zamknij
+common.cancel,Cancel,Anuluj
+markets.PL_EU.label,Poland / EU,Polska / UE
+markets.PL_EU.shortLabel,PL/UE,PL/UE
+markets.US_UK_GLOBAL.label,USA / UK / Global Remote,USA / UK / Global Remote
+markets.US_UK_GLOBAL.shortLabel,US/UK,US/UK
+scoreStatus.critical,Critical,Krytyczny
+scoreStatus.warning,Needs work,Wymaga poprawek
+scoreStatus.good,Ready to apply,Gotowe do wysyłki
+errors.UNPARSABLE_PDF,"ATS parser extracted only {extractedChars} characters. Your PDF may be exported as an image or with broken font encoding.","Parser ATS wyciągnął tylko {extractedChars} znaków. Plik PDF mógł zostać wyeksportowany jako obrazek lub z błędnym kodowaniem czcionek."
+errors.CORRUPTED_OR_ENCRYPTED_PDF,"This PDF file is corrupted or password-protected — ATS systems will reject it.","Plik PDF jest uszkodzony lub zabezpieczony hasłem — systemy ATS go odrzucą."
+errors.CV_TOO_LONG,"Detected {extractedChars} characters, exceeding the {maxChars} character limit. Shorten your CV to a concise 1–3 page format.","Wykryto {extractedChars} znaków, co przekracza limit {maxChars} znaków. Skróć CV do zwięzłego formatu 1–3 stron."
+errors.AI_PROVIDER_TIMEOUT,"The AI model exceeded the 25-second response timeout. Your file was not saved.","Przekroczono limit 25 s odpowiedzi modelu AI. Twój plik nie został zapisany."
+errors.AI_ANALYSIS_FAILED,"Temporary AI analysis error occurred. Please try again in a moment.","Wystąpił chwilowy błąd silnika analizy AI. Spróbuj ponownie za chwilę."
+errors.VALIDATION_ERROR,"Invalid request data. Please review the form fields and try again.","Nieprawidłowe dane formularza. Sprawdź wprowadzone pola i spróbuj ponownie."
+errors.INVALID_FILE_FORMAT,"Unsupported file format. Please upload a valid .pdf document.","Nieobsługiwany format pliku. Wgraj poprawny dokument .pdf."
+errors.FILE_TOO_LARGE,"The PDF file exceeds the maximum allowed size of 5 MB.","Plik PDF przekracza maksymalny dopuszczalny rozmiar 5 MB."
+errors.TURNSTILE_FAILED,"Human verification failed. Please complete the Cloudflare Turnstile check again.","Weryfikacja anty-bot nie powiodła się. Potwierdź ponownie Cloudflare Turnstile."
+errors.RATE_LIMIT_EXCEEDED,"You have used all 3 free CV scans within 24 hours. Please try again later.","Wykorzystano limit 3 darmowych skanów CV w ciągu 24 godzin. Spróbuj ponownie później."
+errors.REPORT_NOT_FOUND,"Report session was not found on the server.","Nie znaleziono sesji raportu po stronie serwera."
+errors.ALREADY_PAID,"This report has already been paid for.","Ten raport został już opłacony."
+errors.REPORT_NOT_PAID,"Payment has not been confirmed yet. Please wait a moment.","Płatność nie została jeszcze potwierdzona. Poczekaj chwilę."
+errors.INVALID_ENCRYPTED_PAYLOAD,"The local encrypted report payload is invalid or corrupted.","Lokalny zaszyfrowany token raportu jest nieprawidłowy lub uszkodzony."
+errors.DECRYPTION_FAILED,"Failed to decrypt the report payload for this report ID.","Nie udało się odszyfrować raportu dla podanego identyfikatora."
+errors.PDF_EXPORT_LIMIT_REACHED,"The maximum limit of 10 PDF downloads for this report has been reached.","Osiągnięto limit 10 pobrań pliku PDF dla tego raportu."
+errors.EMAIL_ALREADY_SENT,"The PDF report has already been sent once to your email address.","Raport PDF został już raz wysłany na podany adres e-mail."
+errors.EMAIL_DELIVERY_FAILED,"Failed to send the email via SMTP. Please check the address and try again.","Nie udało się wysłać wiadomości e-mail przez SMTP. Sprawdź adres i spróbuj ponownie."
+errors.STRIPE_ERROR,"Payment gateway error while initializing Stripe Checkout. Please try again.","Błąd bramki płatności podczas uruchamiania Stripe Checkout. Spróbuj ponownie."
+errors.INVALID_WEBHOOK_SIGNATURE,"Invalid Stripe webhook signature.","Nieprawidłowy podpis webhooka Stripe."
+errors.INTERNAL_ERROR,"Unexpected server error. Please try again in a moment.","Wystąpił nieoczekiwany błąd serwera. Spróbuj ponownie za chwilę."

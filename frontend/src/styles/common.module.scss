@@ -1,0 +1,72 @@
+@use './breakpoints.scss';
+@use './colors.scss';
+@use './fonts.scss';
+@use './mixins.scss';
+
+.containerNav {
+  @include mixins.container(breakpoints.$container-nav);
+}
+
+.containerForm {
+  @include mixins.container(breakpoints.$container-form);
+}
+
+.containerReport {
+  @include mixins.container(breakpoints.$container-report);
+}
+
+.card {
+  @include mixins.card-surface();
+}
+
+.monoMetric {
+  @include mixins.mono-metric();
+}
+
+.primaryText {
+  color: colors.$ink-primary;
+}
+
+.mutedText {
+  color: colors.$ink-muted;
+}
+
+.subtleText {
+  color: colors.$ink-subtle;
+}
+
+.centeredText {
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+}
+
+.centerFlex {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

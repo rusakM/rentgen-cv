@@ -1,0 +1,43 @@
+// Core surfaces & borders (Penpot design tokens)
+$surface-page: #f8fafc;
+$surface-card: #ffffff;
+$surface-subtle: #f1f5f9;
+$surface-dropzone: #f0f9ff;
+$border-default: #e2e8f0;
+$border-strong: #cbd5e1;
+
+// Brand & primary accents
+$brand-primary: #0284c7;
+$brand-primary-hover: #0369a1;
+$brand-primary-soft: #e0f2fe;
+$brand-scanner: #06b6d4;
+
+// Typography ink
+$ink-primary: #0f172a;
+$ink-secondary: #334155;
+$ink-muted: #475569;
+$ink-subtle: #64748b;
+$ink-inverse: #ffffff;
+
+// Score & status semantics (0-49 Critical, 50-74 Warning, 75-100 Good)
+$score-critical-text: #dc2626;
+$score-critical-bg: #fef2f2;
+$score-critical-border: #fecaca;
+
+$score-warning-text: #d97706;
+$score-warning-bg: #fffbeb;
+$score-warning-border: #fde68a;
+
+$score-good-text: #059669;
+$score-good-bg: #ecfdf5;
+$score-good-border: #a7f3d0;
+
+// Radii & shadows
+$radius-sm: 6px;
+$radius-md: 10px;
+$radius-lg: 14px;
+$radius-xl: 16px;
+$radius-pill: 9999px;
+
+$shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+$shadow-elevated: 0 10px 25px rgba(15, 23, 42, 0.08);

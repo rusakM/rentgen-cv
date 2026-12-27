@@ -13,7 +13,8 @@
     "paths": {
       "@shared/enums": ["../shared/enums/index.ts"],
       "@shared/types": ["../shared/types/index.ts"],
-      "@shared/*": ["../shared/*"]
+      "@shared/*": ["../shared/*"],
+      "@styles/*": ["./src/styles/*"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,

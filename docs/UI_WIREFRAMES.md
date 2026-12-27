@@ -2,7 +2,7 @@
 
 > **Hierarchia dokumentów:** W przypadku rozbieżności wizualnych pomiędzy szkicem koncepcyjnym `docs/sketch.jpeg` a niniejszym plikiem, **źródłem prawdy dla implementacji pozostaje `UI_WIREFRAMES.md` oraz `docs/SPEC.md`** (np. wieloliniowe `textarea` z licznikiem znaków oraz widoczny widget Cloudflare Turnstile).
 
-## 1. Design System (Tokeny pod Penpot i Tailwind CSS)
+## 1. Design System (Tokeny pod Penpot i SCSS Modules)
 - **Kierunek wizualny:** Medyczno-techniczny minimalizm („Rentgen”). Wysoki kontrast, czysta siatka, zero zbędnych ozdobników. Narzędzie diagnostyczne, nie kolorowy kreator.
 - **Paleta kolorów:**
   - Tło główne strony: `#F8FAFC` (`slate-50`)
@@ -24,7 +24,7 @@
   - Zaokrąglenia kart: `12px–16px`; przyciski i pola formularza: `8px`.
 - **Strategia RWD (Mobile-First):**
   - **Bazowy viewport projektowy:** `360px–390px` (1 kolumna, padding boczny `16px` / `px-4`, zero poziomego scrolla).
-  - **Breakpointy Tailwind:** bazowe style bez prefiksu -> `sm:` (`640px`, np. przejście przycisków/siatek w 2 kolumny) -> `md:` (`768px`, nawigacja desktop, 2-kolumnowe porównania Przed/Po, radio rynku obok siebie) -> `lg:` (`1024px`, 3 kolumny kart pod formularzem).
+  - **Breakpointy SCSS (`@styles/breakpoints.scss` 1:1 z `src/hooks/useResponsive.ts`):** bazowe style Mobile-First (`360–390px`, `$mobile-small-max: 480px`, `$mobile-max: 767px`) -> `$sm` (`640px`, np. przejście przycisków/siatek w 2 kolumny) -> `$tablet` (`768px`, nawigacja desktop, 2-kolumnowe porównania Przed/Po, siatka 2×2 ocen, cennik; `$tablet-max: 1023px`) -> `$desktop` (`1024px`, 3 kolumny kart pod formularzem) -> `$wide` (`1280px`). Do warunkowego renderowania widoków służą hooki `src/hooks/useResponsive.ts` oraz kontenery `src/helpers/responsiveContainers.tsx`.
   - **Strefy dotyku (Touch Targets):** Wszystkie przyciski, kafelki wyboru rynku, przełącznik `PL | EN` oraz przyciski w szufladzie mają wysokość min. `44px`.
   - **Zawijanie treści:** Tagi słów kluczowych używają `flex-wrap`, długie nazwy plików i tokeny `truncate` / `break-words`.
 
@@ -34,7 +34,7 @@
 - **Header (wysokość `64px`, sticky, tło `#FFFFFF/90` z `backdrop-blur`):**
   - **Mobile (`< 768px`):** Lewa strona: Logo **RentgenCV**; Prawa strona: kompaktowy przycisk **„Raporty (X)”** (ikona + licznik), przełącznik `PL | EN` oraz przycisk menu hamburger (`☰`), który otwiera rozwijany panel z linkami kotwicowymi (`Jak to działa`, `Cennik`, `Bezpieczeństwo (Zero-Storage)`).
   - **Desktop (`>= 768px`):** Logo po lewej, linki kotwicowe na środku (`/#jak-to-dziala`, `/#cennik`, `/#bezpieczenstwo`), po prawej przycisk **„Moje raporty (X)”** i przełącznik `PL | EN`.
-  - **Przełącznik języka (`PL | EN`):** Zarządzany przez **Tolgee (`@tolgee/react`)** — wywołuje `tolgee.changeLanguage('pl' | 'en')` oraz ustawia parametr `language: 'PL' | 'EN'` wysyłany do `/api/v1/analyze`. Wszystkie etykiety UI, etapy Socket.io i komunikaty błędów (`ErrorCode`) korzystają z kluczy Tolgee.
+  - **Przełącznik języka (`PL | EN`):** Zarządzany przez **Tolgee (`@tolgee/react` + `src/translations/`)** — wywołuje `tolgeeConfig.changeLanguage('pl' | 'en')`, zapisuje język w `localStorage` pod kluczem `'locale'` oraz ustawia parametr `language: 'PL' | 'EN'` wysyłany do `/api/analyze` (przez proxy na `/api/v1/analyze`). Wszystkie etykiety UI, etapy Socket.io i komunikaty błędów (`ErrorCode`) korzystają z kluczy Tolgee z domyślnym tekstem przekazywanym jako drugi argument `t(key, defaultValue)`.
 - **Footer (minimalistyczny):**
   - Mobile: układ pionowy wyśrodkowany (komunikat Zero-Storage nad rzędem linków); Desktop: układ poziomy (`justify-between`).
   - Komunikat: *„Zero-Storage: Pliki CV są przetwarzane wyłącznie w pamięci RAM i nigdy nie są zapisywane na serwerze.”*
