@@ -1,0 +1,36 @@
+key,en,pl
+nav.howItWorks,How it works,Jak to działa
+nav.pricing,Pricing,Cennik
+nav.pricingMobile,Pricing (0 PLN / 12 PLN),Cennik (0 zł / 12 zł)
+nav.security,Security (Zero-Storage),Bezpieczeństwo (Zero-Storage)
+nav.myReports,My reports,Moje raporty
+nav.openMenu,Open navigation menu,Otwórz menu nawigacji
+nav.closeMenu,Close navigation menu,Zamknij menu nawigacji
+nav.mainNavigationLabel,Main navigation,Nawigacja główna
+nav.mobileNavigationLabel,Mobile navigation,Nawigacja mobilna
+footer.zeroStorageNotice,"Zero-Storage: CV files are processed exclusively in RAM and are never stored on the server.","Zero-Storage: Pliki CV są przetwarzane wyłącznie w pamięci RAM i nigdy nie są zapisywane na serwerze."
+footer.terms,Terms of Service,Regulamin
+footer.privacy,Privacy Policy,Polityka prywatności
+footer.contact,Contact,Kontakt
+legal.templateBadge,LEGAL TEMPLATE · DRAFT,SZABLON PRAWNY · WERSJA ROBOCZA
+legal.templateNotice,"This is a preliminary legal document template. Final service operator details will be added before public launch.","To jest wstępny szablon dokumentu prawnego. Docelowe dane operatora serwisu zostaną uzupełnione przed premierą."
+legal.terms.title,Terms of Service,Regulamin
+legal.terms.intro,"Rules for using the one-time, accountless RentgenCV ATS audit service.","Zasady korzystania z jednorazowej usługi audytu CV pod systemy ATS w serwisie RentgenCV."
+legal.terms.section1Title,1. Scope of Service,1. Zakres usługi
+legal.terms.section1Body,"RentgenCV provides automated technical and content analysis of PDF resumes for ATS compatibility without user registration. A free preview is available for every valid scan, and full report unlock is optional.","RentgenCV świadczy zautomatyzowaną usługę technicznego i merytorycznego audytu plików CV w formacie PDF pod kątem systemów ATS bez konieczności zakładania konta. Darmowy podgląd dostępny jest po każdym poprawnym skanie, a odblokowanie pełnego raportu jest opcjonalne."
+legal.terms.section2Title,2. One-Time Payment (12 PLN),2. Płatność jednorazowa (12 zł)
+legal.terms.section2Body,"Unlocking the full report requires a single payment of 12 PLN processed via Stripe Checkout (BLIK or payment card). There are no recurring subscriptions or automatic renewals.","Odblokowanie pełnego raportu wymaga jednorazowej opłaty 12 zł realizowanej przez Stripe Checkout (BLIK lub karta płatnicza). Usługa nie zawiera subskrypcji ani automatycznych odnowień."
+legal.terms.section3Title,3. Technical Limits & Fair Use,3. Limity techniczne i zasady korzystania
+legal.terms.section3Body,"To prevent abuse, free scans are limited to 3 successful PDF analyses per IP address per 24 hours. Unlocked reports support up to 10 PDF downloads and one-time email delivery.","W celu ochrony przed nadużyciami darmowe skany podlegają limitowi 3 udanych analiz PDF na adres IP w ciągu 24 godzin. Odblokowany raport pozwala na maks. 10 pobrań pliku PDF oraz jednorazową wysyłkę na adres e-mail."
+legal.terms.section4Title,4. Complaints & Contact,4. Reklamacje i kontakt
+legal.terms.section4Body,"Questions, technical issues, or payment complaints can be submitted directly via email to kontakt@rentgencv.pl.","Pytania, zgłoszenia techniczne oraz reklamacje dotyczące płatności można kierować bezpośrednio na adres kontakt@rentgencv.pl."
+legal.privacy.title,Privacy Policy,Polityka prywatności
+legal.privacy.intro,"RentgenCV operates on a Zero-Storage architecture designed to minimize personal data processing.","RentgenCV działa w architekturze Zero-Storage zaprojektowanej tak, aby maksymalnie ograniczyć przetwarzanie danych osobowych."
+legal.privacy.section1Title,1. Zero-Storage RAM Processing,1. Przetwarzanie wyłącznie w pamięci RAM (Zero-Storage)
+legal.privacy.section1Body,"Uploaded PDF files and extracted CV text are processed exclusively in server RAM and immediately discarded after analysis. Neither your resume file nor report contents are saved to disk or database.","Przesłane pliki PDF oraz wyekstrahowany tekst CV są przetwarzane wyłącznie w pamięci RAM serwera i natychmiast zwalniane po zakończeniu analizy. Ani plik CV, ani treść raportu nie są zapisywane na dysku ani w bazie danych."
+legal.privacy.section2Title,2. Client-Side Encrypted History,2. Szyfrowana historia w przeglądarce
+legal.privacy.section2Body,"Your last 5 reports are stored exclusively in your browser localStorage. Full report payloads are encrypted with AES-256-GCM bound to the report ID. You can erase all local history at any time with one click.","Maksymalnie 5 ostatnich raportów jest zapisywanych wyłącznie w pamięci localStorage Twojej przeglądarki. Pełny raport jest zaszyfrowany algorytmem AES-256-GCM powiązanym z identyfikatorem raportu. Historię lokalną możesz w każdej chwili usunąć jednym kliknięciem."
+legal.privacy.section3Title,3. External Processors & Email Delivery,3. Zewnętrzni dostawcy i jednorazowa wysyłka e-mail
+legal.privacy.section3Body,"Resume text is analyzed via Google Gemini API, bot protection is provided by Cloudflare Turnstile, and payments are handled by Stripe. If you request one-time PDF email delivery, your email address is forwarded to our SMTP relay solely to send the message and is never stored or logged.","Treść CV jest analizowana przez Google Gemini API, ochronę anty-bot zapewnia Cloudflare Turnstile, a płatności realizuje Stripe. W przypadku jednorazowej wysyłki raportu PDF na e-mail adres odbiorcy służy wyłącznie do nadania wiadomości przez serwer SMTP i nigdy nie jest zapisywany ani logowany."
+legal.privacy.section4Title,4. Your Rights & Contact,4. Prawa użytkownika i kontakt
+legal.privacy.section4Body,"In matters related to privacy and GDPR, please contact us at kontakt@rentgencv.pl.","W sprawach dotyczących prywatności i RODO skontaktuj się z nami pod adresem kontakt@rentgencv.pl."

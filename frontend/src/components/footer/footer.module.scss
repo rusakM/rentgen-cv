@@ -1,0 +1,77 @@
+@use '@styles/breakpoints.scss';
+@use '@styles/colors.scss';
+@use '@styles/fonts.scss';
+@use '@styles/mixins.scss';
+
+.footer {
+  background-color: colors.$surface-card;
+  border-top: 1px solid colors.$border-default;
+}
+
+.inner {
+  @include mixins.container(breakpoints.$container-nav);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  text-align: center;
+
+  @include mixins.respond-tablet {
+    min-height: 84px;
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+.notice {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: colors.$ink-subtle;
+
+  @include mixins.respond-tablet {
+    font-size: 13px;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-shrink: 0;
+
+  @include mixins.respond-tablet {
+    gap: 20px;
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: fonts.$weight-medium;
+  color: colors.$ink-muted;
+  transition: color 150ms ease;
+
+  @include mixins.respond-tablet {
+    font-size: 13px;
+  }
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+    border-radius: colors.$radius-sm;
+  }
+
+  @include mixins.desktop-hover {
+    &:hover {
+      color: colors.$ink-primary;
+    }
+  }
+}

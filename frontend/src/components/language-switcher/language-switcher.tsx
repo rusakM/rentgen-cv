@@ -30,7 +30,7 @@ export default function LanguageSwitcher(): ReactElement {
   const isEnglish = activeLocale === LocalesEnum.en;
 
   return (
-    <div className={styles.switcher} role="group" aria-label={t('nav.language_switcher_label', 'Wybierz język')}>
+    <div className={styles.switcher} role="group" aria-label={t('app.language.switcherLabel', 'Przełącznik języka')}>
       <button type="button" className={buildOptionClassName(isPolish)} aria-pressed={isPolish} onClick={selectPolishLocale}>
         PL
       </button>

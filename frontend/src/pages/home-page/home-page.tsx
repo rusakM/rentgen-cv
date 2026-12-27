@@ -9,8 +9,8 @@ export default function HomePage(): ReactElement {
   return (
     <PageContainer>
       <section className={styles.section}>
-        <h1 className={styles.title}>{t('app.brand_name', 'RentgenCV')}</h1>
-        <p className={styles.subtitle}>{t('home.hero_subtitle', 'Prześwietl swoje CV w 30 sekund bez zakładania konta.')}</p>
+        <h1 className={styles.title}>{t('app.brand', 'RentgenCV')}</h1>
+        <p className={styles.subtitle}>{t('app.routes.home.subtitle', 'Audyt CV pod systemy ATS i rekruterów w architekturze Zero-Storage.')}</p>
       </section>
     </PageContainer>
   );

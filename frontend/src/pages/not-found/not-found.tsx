@@ -12,9 +12,9 @@ export default function NotFound(): ReactElement {
     <PageContainer>
       <section className={styles.section} data-testid="not-found-page">
         <p className={styles.code}>404</p>
-        <h1 className={styles.title}>{t('not_found.title', 'Nie znaleziono strony')}</h1>
+        <h1 className={styles.title}>{t('app.routes.notFound.title', 'Nie znaleziono strony')}</h1>
         <Link to={constantsUrls.Main.home} className={styles.backLink}>
-          {t('common.back_home', 'Wróć na stronę główną')}
+          {t('common.backHome', 'Wróć na stronę główną')}
         </Link>
       </section>
     </PageContainer>

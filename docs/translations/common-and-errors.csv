@@ -5,10 +5,6 @@ app.routes.home.title,RentgenCV,RentgenCV
 app.routes.home.subtitle,"ATS & recruiter CV audit with Zero-Storage architecture.","Audyt CV pod systemy ATS i rekruterów w architekturze Zero-Storage."
 app.routes.report.title,CV Audit Report,Raport audytu CV
 app.routes.report.idLabel,Report ID: {reportId},ID raportu: {reportId}
-app.routes.terms.title,Terms of Service,Regulamin
-app.routes.terms.placeholder,Service terms template (Zero-Storage).,Szablon regulaminu serwisu (Zero-Storage).
-app.routes.privacy.title,Privacy Policy,Polityka prywatności
-app.routes.privacy.placeholder,Zero-Storage and GDPR privacy policy template.,Szablon polityki prywatności Zero-Storage i RODO.
 app.routes.notFound.title,Page not found,Nie znaleziono strony
 app.routes.notFound.backHome,Back to home,Wróć na stronę główną
 common.loading,Loading...,Ładowanie...

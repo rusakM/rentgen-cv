@@ -33,7 +33,7 @@
 ## 2. Wspólna Nawigacja (Header & Footer)
 - **Header (wysokość `64px`, sticky, tło `#FFFFFF/90` z `backdrop-blur`):**
   - **Mobile (`< 768px`):** Lewa strona: Logo **RentgenCV**; Prawa strona: kompaktowy przycisk **„Raporty (X)”** (ikona + licznik), przełącznik `PL | EN` oraz przycisk menu hamburger (`☰`), który otwiera rozwijany panel z linkami kotwicowymi (`Jak to działa`, `Cennik`, `Bezpieczeństwo (Zero-Storage)`).
-  - **Desktop (`>= 768px`):** Logo po lewej, linki kotwicowe na środku (`/#jak-to-dziala`, `/#cennik`, `/#bezpieczenstwo`), po prawej przycisk **„Moje raporty (X)”** i przełącznik `PL | EN`.
+  - **Desktop (`>= 768px`):** Logo po lewej, linki kotwicowe na środku (`/#how-it-works`, `/#pricing`, `/#security`), po prawej przycisk **„Moje raporty (X)”** i przełącznik `PL | EN`.
   - **Przełącznik języka (`PL | EN`):** Zarządzany przez **Tolgee (`@tolgee/react` + `src/translations/`)** — wywołuje `tolgeeConfig.changeLanguage('pl' | 'en')`, zapisuje język w `localStorage` pod kluczem `'locale'` oraz ustawia parametr `language: 'PL' | 'EN'` wysyłany do `/api/analyze` (przez proxy na `/api/v1/analyze`). Wszystkie etykiety UI, etapy Socket.io i komunikaty błędów (`ErrorCode`) korzystają z kluczy Tolgee z domyślnym tekstem przekazywanym jako drugi argument `t(key, defaultValue)`.
 - **Footer (minimalistyczny):**
   - Mobile: układ pionowy wyśrodkowany (komunikat Zero-Storage nad rzędem linków); Desktop: układ poziomy (`justify-between`).
@@ -68,13 +68,13 @@ Układ jednokolumnowy, wyśrodkowany (max `760px`), kluczowa akcja widoczna od r
      - Przycisk pełnej szerokości (`#0284C7`): **Prześwietl moje CV za darmo →** (aktywny przy poprawnym pliku PDF, ważnym tokenie Turnstile i aktywnym połączeniu Socket.io).
      - Obsługa błędów synchronicznych HTTP w alercie pod przyciskiem: `RATE_LIMIT_EXCEEDED` (429 — wykorzystano 3 darmowe skany w ciągu 24h), `TURNSTILE_FAILED` (403 — odświeżenie widgetu), `INVALID_FILE_FORMAT` / `FILE_TOO_LARGE` (400).
      - Mikro-tekst: *Darmowy podgląd zawiera wynik ATS, test czytelności PDF i 2 kluczowe błędy.*
-3. **Sekcja pod formularzem (`#jak-to-dziala`, 1 kolumna mobile -> 3 kolumny `lg:`):**
+3. **Sekcja pod formularzem (`#how-it-works`, 1 kolumna mobile -> 3 kolumny `$desktop`):**
    - Karta 1: **Test warstwy tekstowej PDF** (wykrywanie pustych PDF-ów z Canvy).
    - Karta 2: **Konkrety zamiast obowiązków** (weryfikacja liczb i metody XYZ/STAR).
    - Karta 3: **Dopasowanie do ogłoszenia** (brakujące kompetencje twarde).
-4. **Sekcja Cennik (`#cennik`):**
+4. **Sekcja Cennik (`#pricing`):**
    - Na mobile (`< 768px`) 1 kolumna; na `md:` 2 karty obok siebie: **Darmowy podgląd (0 PLN)** vs **Pełny raport (12 PLN jednorazowo)**.
-5. **Sekcja Bezpieczeństwo (`#bezpieczenstwo`):**
+5. **Sekcja Bezpieczeństwo (`#security`):**
    - Zwięzłe 3 filary Zero-Storage (układ pionowy na mobile -> poziomy na desktopie): przetwarzanie wyłącznie w RAM, brak kont i zapisu CV na serwerze, szyfrowanie AES-256-GCM w przeglądarce użytkownika.
 
 ---

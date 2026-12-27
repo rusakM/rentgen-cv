@@ -1,0 +1,241 @@
+@use '@styles/breakpoints.scss';
+@use '@styles/colors.scss';
+@use '@styles/fonts.scss';
+@use '@styles/mixins.scss';
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid colors.$border-default;
+}
+
+.inner {
+  @include mixins.container(breakpoints.$container-nav);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  gap: 8px;
+
+  @include mixins.respond-tablet {
+    gap: 16px;
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: fonts.$weight-bold;
+  font-size: 16px;
+  color: colors.$ink-primary;
+  flex-shrink: 0;
+
+  @include mixins.respond-tablet {
+    gap: 10px;
+    font-size: 19px;
+  }
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+    border-radius: colors.$radius-sm;
+  }
+}
+
+.brandLogo {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+
+  @include mixins.respond-tablet {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.desktopNav {
+  display: none;
+
+  @include mixins.respond-tablet {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+}
+
+.desktopNavLink {
+  font-size: 14px;
+  font-weight: fonts.$weight-medium;
+  color: colors.$ink-muted;
+  white-space: nowrap;
+  transition: color 150ms ease;
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+    border-radius: colors.$radius-sm;
+  }
+
+  @include mixins.desktop-hover {
+    &:hover {
+      color: colors.$ink-primary;
+    }
+  }
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+
+  @include mixins.respond-tablet {
+    gap: 12px;
+  }
+}
+
+.reportsButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 49px;
+  height: 44px;
+  padding: 0 10px;
+  background-color: colors.$surface-card;
+  border: 1px solid colors.$border-default;
+  border-radius: 8px;
+  color: colors.$ink-primary;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+
+  @include mixins.respond-tablet {
+    height: 36px;
+    gap: 8px;
+    padding: 0 10px 0 12px;
+  }
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+  }
+
+  @include mixins.desktop-hover {
+    &:hover {
+      border-color: colors.$border-strong;
+      background-color: colors.$surface-page;
+    }
+  }
+}
+
+.reportsIcon {
+  width: 15px;
+  height: 15px;
+  color: colors.$ink-muted;
+  flex-shrink: 0;
+
+  @include mixins.respond-tablet {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.reportsLabel {
+  display: none;
+  font-size: 13px;
+  font-weight: fonts.$weight-medium;
+  color: colors.$ink-primary;
+  white-space: nowrap;
+
+  @include mixins.respond-tablet {
+    display: inline;
+  }
+}
+
+.reportsCount {
+  @include mixins.mono-metric();
+  font-size: 12px;
+  font-weight: fonts.$weight-bold;
+  color: colors.$ink-primary;
+
+  @include mixins.respond-tablet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: colors.$radius-pill;
+    background-color: colors.$surface-subtle;
+    font-size: 11px;
+    font-weight: fonts.$weight-semibold;
+    color: colors.$ink-muted;
+  }
+}
+
+.hamburgerButton {
+  @include mixins.touch-target();
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background-color: colors.$surface-page;
+  border: 1px solid colors.$border-default;
+  border-radius: 8px;
+  color: colors.$ink-primary;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+
+  @include mixins.respond-tablet {
+    display: none;
+  }
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+  }
+}
+
+.hamburgerButtonOpen {
+  background-color: colors.$surface-dropzone;
+  border-color: colors.$brand-primary;
+}
+
+.mobileMenu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background-color: colors.$surface-card;
+  border-top: 1px solid colors.$border-default;
+  box-shadow: colors.$shadow-elevated;
+
+  @include mixins.respond-tablet {
+    display: none;
+  }
+}
+
+.mobileMenuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 0 14px;
+  background-color: colors.$surface-page;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: fonts.$weight-semibold;
+  color: colors.$ink-primary;
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+  }
+}
+
+.mobileMenuArrow {
+  font-size: 14px;
+  font-weight: fonts.$weight-regular;
+  color: colors.$ink-subtle;
+}

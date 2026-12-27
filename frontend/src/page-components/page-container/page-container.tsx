@@ -1,30 +1,24 @@
-import { useTranslate } from '@tolgee/react';
 import type { ReactElement, ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import logoIcon from '../../assets/icons/logo.svg';
-import LanguageSwitcher from '../../components/language-switcher/language-switcher';
-import { constantsUrls } from '../../helpers/constants';
+import Footer from '../../components/footer/footer';
+import Header from '../../components/header/header';
+import { useUiContext } from '../../context/ui-context';
+import { useScrollToHash } from '../../hooks/useScrollToHash';
 import styles from './page-container.module.scss';
 
 interface PageContainerProps {
   children: ReactNode;
+  reportsCount?: number;
 }
 
-export default function PageContainer({ children }: PageContainerProps): ReactElement {
-  const { t } = useTranslate();
+export default function PageContainer({ children, reportsCount = 0 }: PageContainerProps): ReactElement {
+  const { openHistoryDrawer } = useUiContext();
+  useScrollToHash();
 
   return (
     <div className={styles.shell}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Link to={constantsUrls.Main.home} className={styles.brand}>
-            <img src={logoIcon} alt="" className={styles.brandLogo} />
-            <span>{t('app.brand_name', 'RentgenCV')}</span>
-          </Link>
-          <LanguageSwitcher />
-        </div>
-      </header>
+      <Header reportsCount={reportsCount} onOpenHistory={openHistoryDrawer} />
       <div className={styles.content}>{children}</div>
+      <Footer />
     </div>
   );
 }

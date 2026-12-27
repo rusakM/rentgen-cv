@@ -12,7 +12,7 @@ export default function ReportPage(): ReactElement {
     <PageContainer>
       <section className={styles.section}>
         <div className={styles.card}>
-          <h1 className={styles.title}>{t('report.page_title', 'Raport audytu CV')}</h1>
+          <h1 className={styles.title}>{t('app.routes.report.title', 'Raport audytu CV')}</h1>
           <p className={styles.reportId}>{reportId ?? ''}</p>
         </div>
       </section>

@@ -8,8 +8,9 @@ export const Main = {
 } as const;
 
 export const Anchors = {
-  howItWorks: '/#jak-to-dziala',
-  security: '/#bezpieczenstwo',
+  howItWorks: '/#how-it-works',
+  pricing: '/#pricing',
+  security: '/#security',
 } as const;
 
 export const Footer = {

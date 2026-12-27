@@ -5,23 +5,103 @@
 
 .section {
   @include mixins.container(breakpoints.$container-form);
-  padding-top: 40px;
+  padding-top: 32px;
   padding-bottom: 64px;
+
+  @include mixins.respond-tablet {
+    padding-top: 48px;
+  }
+}
+
+.backLink {
+  @include mixins.touch-target();
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-weight: fonts.$weight-semibold;
+  color: colors.$brand-primary;
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+    border-radius: colors.$radius-sm;
+  }
+
+  @include mixins.desktop-hover {
+    &:hover {
+      color: colors.$brand-primary-hover;
+    }
+  }
 }
 
 .card {
-  @include mixins.card-surface();
-  padding: 24px;
+  @include mixins.card-surface(colors.$radius-xl);
+  padding: 24px 20px;
+
+  @include mixins.respond-tablet {
+    padding: 36px 32px;
+  }
+}
+
+.eyebrow {
+  @include mixins.mono-metric();
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: fonts.$weight-semibold;
+  letter-spacing: 0.04em;
+  color: colors.$brand-primary;
 }
 
 .title {
-  margin: 0 0 12px;
-  font-size: 28px;
+  margin: 0 0 10px;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: fonts.$weight-bold;
+  color: colors.$ink-primary;
+
+  @include mixins.respond-tablet {
+    font-size: 32px;
+  }
+}
+
+.intro {
+  margin: 0 0 20px;
+  font-size: 15px;
+  color: colors.$ink-muted;
+}
+
+.notice {
+  margin: 0 0 28px;
+  padding: 12px 16px;
+  background-color: colors.$surface-page;
+  border: 1px solid colors.$border-default;
+  border-radius: colors.$radius-md;
+  font-size: 13px;
+  color: colors.$ink-muted;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.block {
+  padding-top: 16px;
+  border-top: 1px solid colors.$border-default;
+}
+
+.blockTitle {
+  margin: 0 0 8px;
+  font-size: 16px;
   font-weight: fonts.$weight-bold;
   color: colors.$ink-primary;
 }
 
-.body {
+.blockBody {
   margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
   color: colors.$ink-muted;
 }
