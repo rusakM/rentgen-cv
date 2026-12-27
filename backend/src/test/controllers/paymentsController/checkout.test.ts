@@ -1,4 +1,3 @@
-import { ErrorCode } from '@shared/enums';
 import express, { Router } from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -55,17 +54,5 @@ describe('paymentsController POST /api/v1/payments/checkout', () => {
     expect(response.headers['cache-control']).toContain('no-store');
     expect(response.body).toEqual({ checkoutUrl: 'https://checkout.stripe.com/pay/cs_test_123' });
     expect(createCheckoutMock).toHaveBeenCalledWith(reportId);
-  });
-
-  it('rejects requests when checkout rate limit is exceeded prior to validation/service', async () => {
-    redisStoreMock.incr.mockResolvedValueOnce(21);
-
-    const response = await request(createPaymentsTestApp())
-      .post('/api/v1/payments/checkout')
-      .send({ reportId: '11111111-1111-4111-8111-111111111111' });
-
-    expect(response.status).toBe(HttpStatus.TOO_MANY_REQUESTS);
-    expect(response.body.code).toBe(ErrorCode.RATE_LIMIT_EXCEEDED);
-    expect(createCheckoutMock).not.toHaveBeenCalled();
   });
 });

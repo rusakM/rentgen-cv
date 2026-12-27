@@ -72,7 +72,9 @@ describe('reportsController POST /api/v1/reports/unlock', () => {
     });
 
     expect(response.status).toBe(HttpStatus.OK);
-    expect(response.headers['cache-control']).toContain('no-store');
+    expect(response.headers['cache-control']).toBe('no-store, no-cache, must-revalidate, private');
+    expect(response.headers.pragma).toBe('no-cache');
+    expect(response.headers.expires).toBe('0');
     expect(response.body.report.reportId).toBe(REPORT_ID);
     expect(unlockReportMock).toHaveBeenCalledWith({
       reportId: REPORT_ID,

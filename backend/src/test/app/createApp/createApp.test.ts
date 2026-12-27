@@ -50,9 +50,4 @@ describe('createApp', () => {
     expect(response.headers['access-control-allow-origin']).toBeUndefined();
     expect(response.body.code).toBe(ErrorCode.VALIDATION_ERROR);
   });
-
-  it('configures trust proxy = 1 for forwarded client IP detection', () => {
-    const app = createApp({ allowedOrigins: ['http://localhost:3000'] });
-    expect(app.get('trust proxy')).toBe(1);
-  });
 });

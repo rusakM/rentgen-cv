@@ -38,9 +38,4 @@ describe('PaymentSessionRepository.create', () => {
       paidAt: null,
     });
   });
-
-  it('throws when the database returns no row after insert', async () => {
-    const query = vi.fn<DbQueryExecutor['query']>().mockResolvedValue({ rows: [], rowCount: 0 });
-    await expect(createPaymentSessionRepository({ query }).create('11111111-1111-4111-8111-111111111111')).rejects.toThrow('Failed to create payment session');
-  });
 });

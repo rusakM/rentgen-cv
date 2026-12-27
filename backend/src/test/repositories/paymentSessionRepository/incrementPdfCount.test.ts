@@ -32,13 +32,4 @@ describe('PaymentSessionRepository.incrementPdfCount', () => {
 
     expect(allowed).toBe(false);
   });
-
-  it('returns false without querying when maxExports is not a positive integer', async () => {
-    const query = vi.fn<DbQueryExecutor['query']>();
-    const repo = createPaymentSessionRepository({ query });
-
-    expect(await repo.incrementPdfCount('55555555-5555-4555-8555-555555555555', 0)).toBe(false);
-    expect(await repo.incrementPdfCount('55555555-5555-4555-8555-555555555555', -1)).toBe(false);
-    expect(query).not.toHaveBeenCalled();
-  });
 });

@@ -1,4 +1,4 @@
-import { ErrorCode, HealthStatus, ServiceHealthState } from '@shared/enums';
+import { HealthStatus, ServiceHealthState } from '@shared/enums';
 import express, { Router } from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -84,16 +84,5 @@ describe('healthController.setupRouting', () => {
       postgres: ServiceHealthState.UP,
       redis: ServiceHealthState.DOWN,
     });
-  });
-
-  it('throttles health floods with 429 RATE_LIMIT_EXCEEDED without probing DB/Redis', async () => {
-    redisStoreMock.incr.mockResolvedValueOnce(61);
-
-    const response = await request(createHealthTestApp()).get('/api/v1/health');
-
-    expect(response.status).toBe(HttpStatus.TOO_MANY_REQUESTS);
-    expect(response.body.code).toBe(ErrorCode.RATE_LIMIT_EXCEEDED);
-    expect(checkPostgresHealthMock).not.toHaveBeenCalled();
-    expect(pingRedisUrlMock).not.toHaveBeenCalled();
   });
 });

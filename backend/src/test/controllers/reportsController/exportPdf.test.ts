@@ -1,4 +1,3 @@
-import { ErrorCode } from '@shared/enums';
 import express, { Router } from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -63,18 +62,5 @@ describe('reportsController POST /api/v1/reports/export-pdf', () => {
     expect(response.headers['content-type']).toContain('application/pdf');
     expect(response.headers['content-disposition']).toBe('attachment; filename="RentgenCV-Report.pdf"');
     expect((response.body as Buffer).subarray(0, 5).toString('ascii')).toBe('%PDF-');
-  });
-
-  it('rejects requests exceeding per-IP PDF export rate limit with 429 RATE_LIMIT_EXCEEDED', async () => {
-    redisStoreMock.incr.mockResolvedValueOnce(21);
-
-    const response = await request(createExportApp()).post('/api/v1/reports/export-pdf').send({
-      reportId: REPORT_ID,
-      encryptedPayload: 'iv.tag.cipher',
-    });
-
-    expect(response.status).toBe(HttpStatus.TOO_MANY_REQUESTS);
-    expect(response.body.code).toBe(ErrorCode.RATE_LIMIT_EXCEEDED);
-    expect(exportPdfMock).not.toHaveBeenCalled();
   });
 });

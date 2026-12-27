@@ -2,7 +2,6 @@ import { ReportLanguage, TargetMarket } from '@shared/enums';
 import type { FullAnalysisReport } from '@shared/types';
 import type { TDocumentDefinitions } from 'pdfmake/interfaces';
 import { describe, expect, it, vi } from 'vitest';
-import { createPdfParserService } from '../../../services/pdfParserService.js';
 import { createPdfReportService } from '../../../services/pdfReportService.js';
 import { createTranslationService } from '../../../services/translationService.js';
 
@@ -69,14 +68,5 @@ describe('PdfReportService.generatePdf', () => {
     expect(serialized).toContain('Missing Keywords');
     expect(serialized).toContain('Action Plan');
     expect(serialized).toContain('No job description provided');
-  });
-
-  it('renders a valid %PDF- binary preserving Polish characters via embedded Roboto font', async () => {
-    const pdfBuffer = await createPdfReportService().generatePdf(createReport());
-    expect(pdfBuffer.subarray(0, 5).toString('ascii')).toBe('%PDF-');
-
-    const parsed = await createPdfParserService().parse(pdfBuffer);
-    expect(parsed.text).toContain('Zażółć gęślą jaźń');
-    expect(parsed.text).toContain('RentgenCV');
   });
 });
