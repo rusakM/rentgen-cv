@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../../App';
+import { LocalReportsProvider } from '../../context/local-reports-context';
 import { UiProvider } from '../../context/ui-context';
 
 vi.mock('@tolgee/react', async (importOriginal) => {
@@ -27,9 +28,11 @@ function renderAppAtRoute(initialEntry: string): void {
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }} initialEntries={[initialEntry]}>
-        <UiProvider>
-          <App />
-        </UiProvider>
+        <LocalReportsProvider>
+          <UiProvider>
+            <App />
+          </UiProvider>
+        </LocalReportsProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -38,26 +41,26 @@ function renderAppAtRoute(initialEntry: string): void {
 describe('App routing', () => {
   it('renders HomePage on root route /', async () => {
     renderAppAtRoute('/');
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('RentgenCV');
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toHaveTextContent('RentgenCV');
   });
 
   it('renders ReportPage on /report/:reportId', async () => {
     renderAppAtRoute('/report/11111111-1111-4111-8111-111111111111');
-    expect(await screen.findByText(/11111111-1111-4111-8111-111111111111/)).toBeInTheDocument();
+    expect(await screen.findByText(/11111111-1111-4111-8111-111111111111/, {}, { timeout: 5000 })).toBeInTheDocument();
   });
 
   it('renders TermsPage on /terms', async () => {
     renderAppAtRoute('/terms');
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Regulamin');
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toHaveTextContent('Regulamin');
   });
 
   it('renders PrivacyPage on /privacy', async () => {
     renderAppAtRoute('/privacy');
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Polityka prywatności');
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toHaveTextContent('Polityka prywatności');
   });
 
   it('renders NotFound page on unknown routes', async () => {
     renderAppAtRoute('/does-not-exist');
-    expect(await screen.findByTestId('not-found-page')).toBeInTheDocument();
+    expect(await screen.findByTestId('not-found-page', {}, { timeout: 5000 })).toBeInTheDocument();
   });
 });

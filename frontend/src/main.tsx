@@ -6,6 +6,7 @@ import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import { LocalReportsProvider } from './context/local-reports-context';
 import { UiProvider } from './context/ui-context';
 import './index.css';
 import tolgeeConfig from './translations';
@@ -32,11 +33,13 @@ createRoot(rootElement).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <TolgeeProvider tolgee={tolgeeConfig} fallback={<div />}>
-          <UiProvider>
-            <Suspense fallback={<div />}>
-              <App />
-            </Suspense>
-          </UiProvider>
+          <LocalReportsProvider>
+            <UiProvider>
+              <Suspense fallback={<div />}>
+                <App />
+              </Suspense>
+            </UiProvider>
+          </LocalReportsProvider>
         </TolgeeProvider>
       </BrowserRouter>
     </QueryClientProvider>
