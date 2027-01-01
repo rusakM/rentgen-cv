@@ -1,0 +1,177 @@
+@use '@styles/breakpoints.scss';
+@use '@styles/colors.scss';
+@use '@styles/fonts.scss';
+@use '@styles/mixins.scss';
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.dropzone {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 152px;
+  padding: 20px 16px;
+  background-color: colors.$surface-dropzone;
+  border: 2px dashed colors.$brand-primary;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+
+  @include mixins.respond-tablet {
+    min-height: 176px;
+    padding: 24px 20px;
+  }
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+  }
+
+  @include mixins.desktop-hover {
+    &:hover {
+      background-color: colors.$brand-primary-soft;
+    }
+  }
+}
+
+.dropzoneDragging {
+  background-color: colors.$brand-primary-soft;
+  border-color: colors.$brand-primary-hover;
+}
+
+.scannerIcon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+
+  @include mixins.respond-tablet {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+.dropzoneTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: fonts.$weight-semibold;
+  color: colors.$ink-primary;
+
+  @include mixins.respond-tablet {
+    font-size: 16px;
+  }
+}
+
+.dropzoneHint {
+  margin: 0;
+  font-size: 12px;
+  color: colors.$ink-subtle;
+
+  @include mixins.respond-tablet {
+    font-size: 13px;
+  }
+}
+
+.selectedCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background-color: colors.$surface-dropzone;
+  border: 1.5px solid colors.$brand-primary;
+  border-radius: 12px;
+}
+
+.fileInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.fileIconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: colors.$radius-md;
+  background-color: colors.$surface-card;
+  border: 1px solid colors.$border-default;
+  color: colors.$brand-primary;
+  flex-shrink: 0;
+}
+
+.fileMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+
+.fileName {
+  font-size: 14px;
+  font-weight: fonts.$weight-semibold;
+  color: colors.$ink-primary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileSize {
+  @include mixins.mono-metric();
+  font-size: 12px;
+  color: colors.$ink-muted;
+}
+
+.removeButton {
+  @include mixins.touch-target();
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  background-color: colors.$surface-card;
+  border: 1px solid colors.$border-default;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: fonts.$weight-semibold;
+  color: colors.$ink-muted;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 150ms ease, color 150ms ease;
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+  }
+
+  @include mixins.desktop-hover {
+    &:hover {
+      border-color: colors.$score-critical-border;
+      color: colors.$score-critical-text;
+    }
+  }
+}
+
+.errorAlert {
+  margin: 0;
+  padding: 10px 12px;
+  background-color: colors.$score-critical-bg;
+  border: 1px solid colors.$score-critical-border;
+  border-radius: 8px;
+  font-size: 13px;
+  color: colors.$score-critical-text;
+  text-align: left;
+}

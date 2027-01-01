@@ -1,0 +1,45 @@
+key,en,pl
+home.hero.badge,No registration • Zero server storage,Bez rejestracji • Zero zapisu na serwerze
+home.hero.title,"X-ray your CV before an ATS filter rejects it.","Prześwietl swoje CV, zanim odrzuci je automat ATS."
+home.hero.subtitle,"Check PDF text readability, missing keywords, and concrete mistakes in 10 seconds — no fluff.","Sprawdź czytelność PDF, brakujące słowa kluczowe i konkretne błędy w 10 sekund — bez lania wody."
+home.form.eyebrow,STEP 1 · FILE X-RAY,KROK 1 · PRZEŚWIETLENIE PLIKU
+home.form.dropzoneTitle,"Drag & drop a PDF file or click to browse","Przeciągnij plik PDF lub kliknij, aby wybrać"
+home.form.dropzoneHint,"Supported files: .pdf (max 5 MB) • We verify text layer readability","Obsługiwane pliki: .pdf (maks. 5 MB) • Sprawdzamy czytelność tekstu"
+home.form.removeFile,Remove,Usuń
+home.form.fileInputLabel,Choose CV PDF file,Wybierz plik CV w formacie PDF
+home.form.marketLabel,Choose your target job market:,Wybierz rynek docelowy aplikacji:
+home.form.marketPlTitle,Poland / EU,Polska / UE
+home.form.marketPlDesc,"European standards, GDPR clause, certifications, and optional photo","Uwzględnia standardy europejskie, klauzulę RODO, certyfikaty i opcjonalne zdjęcie"
+home.form.marketGlobalTitle,USA / UK / Global Remote,USA / UK / Global Remote
+home.form.marketGlobalDesc,"Strict Anglo-Saxon standards, no photos, automated ATS filters","Rygorystyczne normy anglosaskie, zakaz zdjęć, automatyczne filtry ATS"
+home.form.jobAccordionLabel,"+ Paste job description (recommended — unlocks keyword match analysis)","+ Wklej treść ogłoszenia o pracę (zalecane — odblokuje analizę słów kluczowych)"
+home.form.jobTextareaLabel,Job description,Treść ogłoszenia o pracę
+home.form.jobPlaceholder,"Paste the job posting or role requirements here to check hard-skill keyword match...","Wklej tutaj treść oferty pracy lub wymagania stanowiska, aby sprawdzić dopasowanie kompetencji..."
+home.form.submitCta,X-ray my CV for free →,Prześwietl moje CV za darmo →
+home.form.submittingCta,Starting analysis...,Uruchamianie analizy...
+home.form.connectingNote,Connecting to live analysis channel...,Łączenie z kanałem analizy na żywo...
+home.form.microNote,"Free preview includes ATS score, PDF readability test, and top 2 critical issues.","Darmowy podgląd zawiera wynik ATS, test czytelności PDF i 2 kluczowe błędy."
+home.form.turnstileMissingKey,"Cloudflare Turnstile site key is not configured (VITE_TURNSTILE_SITE_KEY).","Brak skonfigurowanego klucza Cloudflare Turnstile (VITE_TURNSTILE_SITE_KEY)."
+home.form.turnstileLoadError,"Could not load Cloudflare Turnstile verification. Please reload the page.","Nie udało się załadować weryfikacji Cloudflare Turnstile. Odśwież stronę."
+home.sections.howItWorksLabel,How RentgenCV works,Jak działa RentgenCV
+home.sections.feature1Title,PDF text layer test,Test warstwy tekstowej PDF
+home.sections.feature1Desc,"We check whether ATS parsers can actually read text in your file. Detects blank Canva and image-only PDFs.","Sprawdzamy, czy systemy ATS widzą tekst w Twoim pliku. Wykrywamy puste warstwy z Canvy i grafik."
+home.sections.feature2Title,Concrete impact over duties,Konkrety zamiast obowiązków
+home.sections.feature2Desc,"We verify numbers, measurable impact, and the XYZ/STAR method instead of generic buzzwords.","Oceniamy obecność liczb, mierzalnych osiągnięć i metody XYZ. Koniec z bezwartościowym laniem wody."
+home.sections.feature3Title,Job description match,Dopasowanie do ogłoszenia
+home.sections.feature3Desc,"We compare your CV against the employer's requirements and highlight missing hard-skill keywords.","Porównujemy Twoje CV z wymaganiami pracodawcy i wskazujemy brakujące słowa kluczowe."
+home.sections.pricingLabel,Pricing,Cennik
+home.sections.pricingFreeBadge,FREE PREVIEW,DARMOWY PODGLĄD
+home.sections.pricingFreePrice,0 PLN,0 zł
+home.sections.pricingFreeBullet1,"• Overall ATS score (0–100) and AI verdict","• Ogólny wynik ATS (0–100) i werdykt AI"
+home.sections.pricingFreeBullet2,"• Hard PDF text-layer readability test","• Twardy test warstwy tekstowej PDF"
+home.sections.pricingFreeBullet3,"• Top 2 critical issues detected in your CV","• 2 pierwsze krytyczne błędy w CV"
+home.sections.pricingFullBadge,FULL REPORT · ONE-TIME,PEŁNY RAPORT · JEDNORAZOWO
+home.sections.pricingFullPrice,12 PLN (BLIK / Card),12 zł (BLIK / Karta)
+home.sections.pricingFullBullet1,"• 4 category scores + complete list of issues","• 4 oceny cząstkowe + pełna lista błędów"
+home.sections.pricingFullBullet2,"• Missing keywords + bullet rewrites (Before → After)","• Brakujące słowa kluczowe + przepisania (Przed → Po)"
+home.sections.pricingFullBullet3,"• Step-by-step action plan + PDF export & email delivery","• Plan działania + eksport PDF i wysyłka e-mail"
+home.sections.securityTitle,"Zero-Storage architecture: Your CV never touches disk or database","Architektura Zero-Storage: Twoje CV nigdy nie trafia na dysk ani do bazy danych"
+home.sections.securityItem1,"1. Processed exclusively in RAM (memoryStorage)","1. Wyłącznie w pamięci RAM (memoryStorage)"
+home.sections.securityItem2,"2. AES-256-GCM + AAD encryption in browser","2. Szyfrowanie AES-256-GCM + AAD w przeglądarce"
+home.sections.securityItem3,"3. Zero storage of CV files or email addresses","3. Zero zapisu CV i adresów e-mail"

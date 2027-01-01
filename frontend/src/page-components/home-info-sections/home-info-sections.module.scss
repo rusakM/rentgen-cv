@@ -1,0 +1,228 @@
+@use '@styles/breakpoints.scss';
+@use '@styles/colors.scss';
+@use '@styles/fonts.scss';
+@use '@styles/mixins.scss';
+
+.wrapper {
+  @include mixins.container(breakpoints.$container-report);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 24px;
+  padding-bottom: 56px;
+
+  @include mixins.respond-tablet {
+    gap: 36px;
+    padding-top: 40px;
+    padding-bottom: 72px;
+  }
+}
+
+.featuresGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  scroll-margin-top: 84px;
+
+  @include mixins.respond-desktop {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.featureCard {
+  @include mixins.card-surface(12px);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  text-align: left;
+
+  @include mixins.respond-desktop {
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+    border-radius: colors.$radius-lg;
+  }
+}
+
+.featureIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background-color: colors.$surface-dropzone;
+  color: colors.$brand-primary;
+  flex-shrink: 0;
+}
+
+.featureBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.featureTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: fonts.$weight-bold;
+  color: colors.$ink-primary;
+
+  @include mixins.respond-desktop {
+    font-size: 16px;
+  }
+}
+
+.featureDesc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: colors.$ink-muted;
+
+  @include mixins.respond-desktop {
+    font-size: 13px;
+  }
+}
+
+.pricingGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  scroll-margin-top: 84px;
+
+  @include mixins.respond-tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.tierCard {
+  @include mixins.card-surface(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px;
+  text-align: left;
+
+  @include mixins.respond-tablet {
+    padding: 24px;
+    border-radius: colors.$radius-lg;
+  }
+}
+
+.tierCardPaid {
+  border: 2px solid colors.$brand-primary;
+}
+
+.tierBadge {
+  @include mixins.mono-metric();
+  margin: 0;
+  font-size: 10px;
+  font-weight: fonts.$weight-semibold;
+  letter-spacing: 0.04em;
+  color: colors.$ink-subtle;
+
+  @include mixins.respond-tablet {
+    font-size: 11px;
+  }
+}
+
+.tierBadgePaid {
+  color: colors.$brand-primary;
+}
+
+.tierPrice {
+  @include mixins.mono-metric();
+  margin: 0;
+  font-size: 22px;
+  font-weight: fonts.$weight-bold;
+  color: colors.$ink-primary;
+
+  @include mixins.respond-tablet {
+    font-size: 28px;
+  }
+}
+
+.tierList {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: colors.$ink-muted;
+
+  @include mixins.respond-tablet {
+    font-size: 14px;
+  }
+}
+
+.securityBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background-color: colors.$score-good-bg;
+  border: 1px solid colors.$score-good-border;
+  border-radius: 12px;
+  text-align: left;
+  scroll-margin-top: 84px;
+
+  @include mixins.respond-tablet {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 24px;
+    border-radius: colors.$radius-lg;
+  }
+}
+
+.securityHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shieldIcon {
+  color: colors.$score-good-text;
+  flex-shrink: 0;
+}
+
+.securityContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.securityTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: fonts.$weight-bold;
+  color: colors.$ink-primary;
+
+  @include mixins.respond-tablet {
+    font-size: 15px;
+  }
+}
+
+.securityList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: colors.$ink-muted;
+
+  @include mixins.respond-tablet {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,91 @@
+@use '@styles/breakpoints.scss';
+@use '@styles/colors.scss';
+@use '@styles/fonts.scss';
+@use '@styles/mixins.scss';
+
+.container {
+  background-color: colors.$surface-page;
+  border: 1px solid colors.$border-default;
+  border-radius: colors.$radius-md;
+  text-align: left;
+}
+
+.toggle {
+  @include mixins.touch-target();
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: fonts.$weight-semibold;
+  color: colors.$ink-primary;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include mixins.focus-ring();
+    border-radius: colors.$radius-md;
+  }
+}
+
+.chevron {
+  color: colors.$ink-subtle;
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.panel {
+  padding: 0 14px 14px;
+}
+
+.fieldWrap {
+  display: flex;
+  flex-direction: column;
+  background-color: colors.$surface-card;
+  border: 1px solid colors.$border-strong;
+  border-radius: 8px;
+  overflow: hidden;
+
+  &:focus-within {
+    border-color: colors.$brand-primary;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16);
+  }
+}
+
+.textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 12px 6px;
+  border: 0;
+  outline: 0;
+  resize: vertical;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.5;
+  color: colors.$ink-primary;
+
+  &::placeholder {
+    color: colors.$ink-subtle;
+  }
+}
+
+.counterRow {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 12px 8px;
+}
+
+.counter {
+  @include mixins.mono-metric();
+  font-size: 11px;
+  font-weight: fonts.$weight-medium;
+  color: colors.$ink-subtle;
+}

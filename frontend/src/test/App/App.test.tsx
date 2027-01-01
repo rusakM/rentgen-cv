@@ -20,6 +20,20 @@ vi.mock('@tolgee/react', async (importOriginal) => {
   };
 });
 
+vi.mock('../../hooks/useAnalysisSocket', () => ({
+  useAnalysisSocket: () => ({
+    socketId: 'sock-test',
+    isConnected: true,
+    activeReportId: null,
+    progressEvent: null,
+    completedEvent: null,
+    errorEvent: null,
+    prepareForSubmission: vi.fn(),
+    startTrackingReport: vi.fn(),
+    resetTracking: vi.fn(),
+  }),
+}));
+
 function renderAppAtRoute(initialEntry: string): void {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -41,7 +55,7 @@ function renderAppAtRoute(initialEntry: string): void {
 describe('App routing', () => {
   it('renders HomePage on root route /', async () => {
     renderAppAtRoute('/');
-    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toHaveTextContent('RentgenCV');
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toHaveTextContent('Prześwietl swoje CV');
   });
 
   it('renders ReportPage on /report/:reportId', async () => {
